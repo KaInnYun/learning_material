@@ -1,0 +1,2144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Transformer 完整学习指南</title>
+<style>
+/* Transformer 完整学习指南 — self-contained, iPad-friendly, dark theme */
+:root{
+  --bg:#0c1018;--bg2:#121826;--panel:#171e2e;--panel2:#1d2538;--line:#263049;
+  --fg:#e8edf7;--mut:#8b97b0;--dim:#5e6b85;
+  --acc:#4fc3f7;--acc-dim:#1a4a66;--y:#ffd54f;--q:#ff8a65;--k:#4fc3f7;--v:#81c784;--p:#ce93d8;
+  --r:#ef5350;--ok:#66bb6a;--teal:#26c6da;
+  --warn-bg:#2a2210;--warn-bd:#c9a227;--mis-bg:#2a1618;--mis-bd:#ef5350;
+  --quiz-bg:#102428;--quiz-bd:#26a69a;--tip-bg:#12202a;--tip-bd:#4fc3f7;
+  --side:272px;--radius:12px;
+  --safe-t:env(safe-area-inset-top,0px);
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-l:env(safe-area-inset-left,0px);
+  --safe-r:env(safe-area-inset-right,0px);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);
+  font-family:"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  font-size:17px;line-height:1.75}
+body{padding-left:var(--side)}
+a{color:var(--acc);text-decoration:none}
+a:hover{text-decoration:underline}
+code,kbd,.mono{font-family:Menlo,Consolas,"SF Mono",monospace}
+/* ---- sidebar ---- */
+#sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--side);background:#0e1420;
+  border-right:1px solid var(--line);padding:calc(16px + var(--safe-t)) 0 calc(24px + var(--safe-b));
+  overflow-y:auto;z-index:40;-webkit-overflow-scrolling:touch}
+#sidebar h1{font-size:15px;margin:0 16px 4px;color:var(--acc);letter-spacing:.04em;font-weight:700}
+#sidebar .sub{font-size:12px;color:var(--mut);margin:0 16px 14px;line-height:1.45}
+#sidebar nav a{display:block;padding:8px 16px;color:var(--mut);font-size:13.5px;line-height:1.4;
+  border-left:3px solid transparent;min-height:40px}
+#sidebar nav a:hover{background:#1a2233;color:var(--fg);text-decoration:none}
+#sidebar nav a.on{color:var(--fg);background:#182433;border-left-color:var(--acc);font-weight:600}
+#sidebar .grp{font-size:11px;color:var(--dim);letter-spacing:.08em;margin:14px 16px 4px;text-transform:uppercase}
+#menuBtn,#dim{display:none}
+/* ---- main ---- */
+#main{max-width:920px;margin:0 auto;padding:28px 28px 120px}
+header.hero{padding:8px 0 24px;border-bottom:1px solid var(--line);margin-bottom:36px}
+header.hero h1{font-size:28px;line-height:1.3;margin:0 0 10px;color:#fff;font-weight:700}
+header.hero p{color:var(--mut);margin:0 0 8px;font-size:16px}
+.badge{display:inline-block;background:var(--acc-dim);color:var(--acc);font-size:12px;
+  padding:3px 10px;border-radius:99px;margin-right:6px;letter-spacing:.02em}
+/* ---- chapters ---- */
+section.ch{padding:8px 0 48px;border-bottom:1px solid #1c2538;scroll-margin-top:20px}
+section.ch h2{font-size:24px;color:#fff;margin:28px 0 14px;line-height:1.35;padding-top:8px;
+  border-top:none}
+section.ch h2 .n{color:var(--acc);font-weight:700;margin-right:8px;font-size:20px}
+section.ch h3{font-size:19px;color:#d6e4f5;margin:26px 0 10px}
+section.ch h4{font-size:16px;color:var(--y);margin:18px 0 8px;font-weight:600}
+section.ch p{margin:10px 0}
+section.ch ul,section.ch ol{margin:8px 0 12px;padding-left:1.4em}
+section.ch li{margin:5px 0}
+section.ch li::marker{color:var(--acc)}
+.lead{font-size:18px;color:#d0d8e8}
+/* ---- cards / callouts ---- */
+.note,.mis,.quiz,.tip,.demo{border-radius:var(--radius);padding:14px 18px;margin:18px 0;border:1px solid}
+.note{background:var(--warn-bg);border-color:var(--warn-bd)}
+.note strong,.mis strong,.tip strong,.quiz strong{display:block;margin-bottom:4px;font-size:15px}
+.note strong{color:var(--y)}
+.mis{background:var(--mis-bg);border-color:var(--mis-bd)}
+.mis strong{color:#ff8a80}
+.tip{background:var(--tip-bg);border-color:var(--tip-bd)}
+.tip strong{color:var(--acc)}
+.demo{background:#141c2c;border-color:#33405e}
+.demo strong{color:var(--p);display:block;margin-bottom:4px}
+.quiz{background:var(--quiz-bg);border-color:var(--quiz-bd)}
+.quiz strong{color:#80cbc4}
+.qitem{margin:12px 0;padding:10px 0;border-top:1px solid #1a3a3c}
+.qitem:first-of-type{border-top:none}
+.qitem .qi{font-weight:600;color:#e0f2f1}
+.ans{display:none;margin-top:8px;padding:10px 12px;background:#0c1c1e;border-radius:8px;color:#c8e6e0}
+.ans.on{display:block}
+button.reveal{margin-top:8px;background:#1a3d40;color:#e0f2f1;border:1px solid #2e6b6e;
+  border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer;min-height:44px;min-width:88px}
+button.reveal:hover{background:#245558}
+/* ---- tables ---- */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:480px}
+th,td{border:1px solid #2a3550;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#1a2236;color:var(--acc);font-weight:600;white-space:nowrap}
+td{background:#141b2b}
+tr:nth-child(even) td{background:#171f32}
+td.num,th.num{text-align:right;font-family:Menlo,Consolas,monospace;white-space:nowrap}
+.hl{color:var(--y);font-weight:600}
+.dimv{color:var(--mut)}
+/* ---- formulas ---- */
+.eq{display:block;text-align:center;margin:16px 0;padding:14px 12px;background:#151c2c;
+  border-radius:10px;overflow-x:auto;-webkit-overflow-scrolling:touch;
+  font-family:"Times New Roman","Songti SC","STSong","Noto Serif CJK SC",serif;
+  font-size:1.18em;line-height:1.8;color:#f0f4ff;white-space:nowrap}
+.eq .sm{font-size:.86em;color:var(--mut)}
+.cite{text-align:center;font-size:13px;color:var(--mut);margin:-8px 0 16px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;
+  margin:0 .15em;line-height:1.15}
+.frac .num{border-bottom:1.5px solid currentColor;padding:0 .35em .08em}
+.frac .den{padding:.08em .35em 0}
+sub,sup{font-size:.72em}
+/* ---- chips / tokens ---- */
+.tok{display:inline-block;padding:1px 8px;border-radius:6px;font-weight:600;font-size:.95em}
+.tok-src{background:#1a3a2a;color:#a5d6a7}
+.tok-tgt{background:#1a2a4a;color:#90caf9}
+.tok-bos{background:#3a2a10;color:#ffd54f}
+.tok-eos{background:#3a1a1a;color:#ef9a9a}
+/* ---- animation player ---- */
+.anim{background:var(--panel);border-radius:14px;padding:12px;margin:22px 0 8px;
+  box-shadow:0 4px 24px #0005;border:1px solid #243049}
+.anim-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 8px 8px;flex-wrap:wrap}
+.anim-hd h4{margin:0;color:var(--acc);font-size:16px}
+.anim canvas{width:100%;height:auto;display:block;border-radius:8px;background:#101826;touch-action:pan-y}
+.anim-cap{min-height:72px;margin:10px 4px 0;padding:12px 16px;background:#1d2538;
+  border-left:4px solid var(--acc);border-radius:6px;font-size:16px;line-height:1.7}
+.anim-cap b{color:var(--y)}
+.anim-ctrl{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.anim-ctrl button{background:#25304a;color:var(--fg);border:1px solid #3a4870;border-radius:8px;
+  padding:8px 14px;font-size:14px;cursor:pointer;min-height:44px;touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent}
+.anim-ctrl button:hover{background:#2f3d5f}
+.anim-ctrl button.primary{background:#1f6fa8;border-color:#2b8fd6}
+.anim-ctrl button:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:5px;margin-left:auto;align-items:center;flex-wrap:wrap}
+.dot{width:12px;height:12px;border-radius:50%;background:#33405e;cursor:pointer;min-width:12px;border:0;padding:0}
+.dot.on{background:var(--acc)}
+.dot.done{background:#2b6d8f}
+.bar{height:4px;background:#263049;border-radius:2px;margin-top:8px;overflow:hidden}
+.bar>div{height:100%;background:var(--acc);width:0;transition:width .2s}
+.hint{color:var(--mut);font-size:12.5px;margin:6px 8px 0}
+/* ---- flow diagrams (static HTML) ---- */
+.flow{background:#141b2b;border-radius:12px;padding:16px 12px;margin:16px 0;overflow-x:auto}
+.flow-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.box{background:#1e2840;border:1px solid #3a4870;border-radius:10px;padding:10px 14px;
+  text-align:center;min-width:88px;font-size:14px;line-height:1.45}
+.box b{display:block;color:var(--acc);font-size:13px}
+.box.q{border-color:var(--q);background:#2a1e1a}
+.box.k{border-color:var(--k);background:#152030}
+.box.v{border-color:var(--v);background:#15241a}
+.box.y{border-color:var(--y);background:#2a2410}
+.box.p{border-color:var(--p);background:#241830}
+.box.h{border-color:#81d4fa;background:#123040}
+.box.out{border-color:var(--ok);background:#14301a;color:#c8e6c9}
+.arrow{color:var(--mut);font-size:20px;font-weight:700}
+.arrow-col{display:flex;flex-direction:column;align-items:center;color:var(--mut);font-size:13px;margin:4px 0}
+.arrow-col span{font-size:22px;line-height:1;color:var(--acc)}
+/* ---- next chapter ---- */
+.ch-nav{display:flex;justify-content:space-between;gap:12px;margin-top:28px;flex-wrap:wrap}
+.ch-nav a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;background:#1a2438;
+  border:1px solid #33405e;border-radius:10px;color:var(--fg);font-size:15px}
+.ch-nav a:hover{background:#24304a;text-decoration:none}
+/* ---- bottom bar (mobile) ---- */
+#botbar{display:none}
+/* ---- misc ---- */
+.kicker{font-size:13px;color:var(--acc);letter-spacing:.06em;margin-bottom:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+@media(max-width:700px){.two{grid-template-columns:1fr}}
+.muted{color:var(--mut)}
+.ok{color:var(--ok)}
+.bad{color:#ef9a9a}
+hr.sep{border:0;border-top:1px solid var(--line);margin:28px 0}
+footer.site{color:var(--mut);font-size:13px;padding:24px 0 40px;line-height:1.7}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:8px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+/* ---- iPad / narrow ---- */
+@media(max-width:960px){
+  body{padding-left:0}
+  #sidebar{transform:translateX(-105%);transition:transform .25s ease;width:min(86vw,320px);
+    box-shadow:8px 0 32px #0008}
+  #sidebar.open{transform:translateX(0)}
+  #menuBtn{display:flex;position:fixed;top:calc(8px + var(--safe-t));left:calc(8px + var(--safe-l));
+    z-index:50;background:#1a2438;color:var(--fg);border:1px solid #3a4870;border-radius:10px;
+    min-height:44px;min-width:44px;padding:8px 12px;font-size:15px;align-items:center;cursor:pointer;
+    touch-action:manipulation}
+  #dim{display:none;position:fixed;inset:0;background:#0008;z-index:35}
+  #dim.on{display:block}
+  #main{padding:64px 16px 110px}
+  header.hero h1{font-size:24px}
+  section.ch h2{font-size:21px}
+  #botbar{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:30;
+    background:#121a28ee;backdrop-filter:blur(10px);border-top:1px solid var(--line);
+    padding:8px 12px calc(8px + var(--safe-b));justify-content:space-between;gap:8px}
+  #botbar a,#botbar button{flex:1;min-height:44px;background:#1a2438;border:1px solid #33405e;
+    border-radius:10px;color:var(--fg);font-size:14px;display:flex;align-items:center;
+    justify-content:center;cursor:pointer}
+}
+@media(max-width:600px){
+  body{font-size:16px}
+  .eq{font-size:1.02em;padding:12px 8px}
+  table{font-size:13.5px}
+  header.hero h1{font-size:22px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+
+</style>
+</head>
+<body>
+
+<button id="menuBtn" aria-label="打开目录">☰ 目录</button>
+<div id="dim"></div>
+<aside id="sidebar">
+  <h1>Transformer 完整学习指南</h1>
+  <p class="sub">按理解顺序整理 · 贯穿例子「我爱你 → I love you」· 数字全部由 Python 算出</p>
+  <nav id="toc">
+    <div class="grp">准备</div>
+    <a href="#ch0">0. 阅读约定与玩具设定</a>
+    <div class="grp">基础</div>
+    <a href="#ch1">1. 全景：Transformer 是做什么的</a>
+    <a href="#ch2">2. Token、嵌入、位置编码、d<sub>model</sub></a>
+    <a href="#ch3">3. 向量里的负数代表什么</a>
+    <a href="#ch4">4. 自注意力逐步计算</a>
+    <a href="#ch5">5. 多头注意力与 Concat</a>
+    <a href="#ch6">6. 残差、LayerNorm 和 FFN</a>
+    <div class="grp">结构</div>
+    <a href="#ch7">7. 层与头、训练、参数量</a>
+    <a href="#ch8">8. 误解：不是一层一个 token</a>
+    <a href="#ch9">9. 编码器完整流程 → H</a>
+    <div class="grp">解码与生成</div>
+    <a href="#ch10">10. 解码器一层：自注意力与交叉注意力</a>
+    <a href="#ch11">11. 误解：自注意力之后还没有预测</a>
+    <a href="#ch12">12. 自回归生成的完整循环</a>
+    <a href="#ch13">13. KV Cache</a>
+    <a href="#ch14">14. KV Cache 疑问专题</a>
+    <div class="grp">附录</div>
+    <a href="#chA">符号表与参考文献</a>
+  </nav>
+</aside>
+<div id="botbar">
+  <a id="botPrev" href="#ch0">← 上一章</a>
+  <button type="button" id="botMenu">目录</button>
+  <a id="botNext" href="#ch1">下一章 →</a>
+</div>
+
+<main id="main">
+<header class="hero">
+  <div class="kicker">学习笔记 · 离线可打开 · 适合 iPad / Mac</div>
+  <h1>Transformer 完整学习指南</h1>
+  <p>把编码器、解码器、自注意力、交叉注意力、自回归生成和 KV Cache，按理解顺序写成一份可以逐步看的笔记。每个关键数字都用 Python（numpy）算过，并与论文 <i>Attention Is All You Need</i>（arXiv 1706.03762）逐条对照。</p>
+  <p>
+    <span class="badge">论文 2017</span>
+    <span class="badge">玩具 d<sub>model</sub>=4</span>
+    <span class="badge">例子：我 爱 你 → I love you</span>
+  </p>
+</header>
+
+<!-- ========== CH 0 ========== -->
+<section class="ch" id="ch0">
+  <h2><span class="n">0</span>阅读约定与玩具设定</h2>
+  <p class="lead">先说清楚：文中有两套数字，不要混在一起。</p>
+  <ul>
+    <li><b>原论文配置</b>（Vaswani et al., 2017，第 3 节与第 5.1 节）：d<sub>model</sub>=512，8 个注意力头，d<sub>k</sub>=d<sub>v</sub>=64，d<sub>ff</sub>=2048，编码器、解码器各 6 层。讲矩阵形状、参数量时用这套。</li>
+    <li><b>贯穿全文的玩具模型</b>：把「<span class="tok tok-src">我</span> <span class="tok tok-src">爱</span> <span class="tok tok-src">你</span>」翻译成「<span class="tok tok-tgt">I</span> <span class="tok tok-tgt">love</span> <span class="tok tok-tgt">you</span>」。d<sub>model</sub>=4，单头，d<sub>ff</sub>=16，编码器和解码器各 1 层。词表是 <span class="tok tok-bos">&lt;BOS&gt;</span> <span class="tok tok-eos">&lt;EOS&gt;</span> I love you 我 爱 你。所有中间数字都由 numpy 按论文公式算出，页面显示时四舍五入到 2～3 位小数。</li>
+  </ul>
+  <div class="demo">
+    <strong>玩具里的简化（看数字时请记住）</strong>
+    编码器的 W<sub>Q</sub>、W<sub>V</sub>、W<sub>O</sub> 以及交叉注意力的 W<sub>Q</sub><sup>c</sup>、W<sub>V</sub><sup>c</sup>、W<sub>O</sub><sup>c</sup> 取成了单位矩阵，方便看清数据流；真实模型里它们都是学出来的、各不相同。LayerNorm 的 γ=1、β=0。嵌入会乘以 √d<sub>model</sub>=2（论文 3.4 节）。位置编码是论文 3.5 节的正弦公式，不参与训练。
+  </div>
+  <p>记号统一：上标 (ℓ) 表示第 ℓ 层，下标 t 表示第 t 个位置。h<sub>t</sub><sup>(ℓ)</sup> 是第 ℓ 层在位置 t 的输出；H 是编码器对整句的输出；u、c、m 分别是解码器一层里自注意力之后、交叉注意力输出、交叉注意力残差之后的向量。</p>
+  <p>操作：电脑上用左侧目录跳转；iPad 上点左上角「目录」，动画区域可左右滑动切换步骤，按钮高度足够用手指点。</p>
+</section>
+
+<!-- ========== CH 1 ========== -->
+<section class="ch" id="ch1">
+  <h2><span class="n">1</span>全景：Transformer 是做什么的</h2>
+  <p class="lead">Transformer 是一种处理序列的神经网络。它的核心是注意力：每个位置按相关度，从序列里的其他位置取信息。原论文用它做机器翻译：一边读源句（编码器），一边写出目标句（解码器）。</p>
+
+  <h3>三种常见结构</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>结构</th><th>代表</th><th>注意力</th><th>典型用途</th></tr>
+    <tr><td>编码器–解码器</td><td>原论文、T5、Whisper、BART</td><td>编码器双向；解码器因果自注意力 + 交叉注意力</td><td>翻译、摘要、语音识别</td></tr>
+    <tr><td>仅解码器</td><td>GPT、LLaMA、Qwen</td><td>只有因果自注意力，没有交叉注意力</td><td>对话、写作、代码、通用生成</td></tr>
+    <tr><td>仅编码器</td><td>BERT</td><td>只有双向自注意力</td><td>分类、抽取、句向量</td></tr>
+  </table></div>
+  <p>今天常说的大语言模型（LLM），大多是「很深的仅解码器 Transformer」：任务只有一个——根据已经出现的词，预测下一个 token。</p>
+
+  <h3>编码器还用在哪些地方</h3>
+  <ul>
+    <li><b>分类和序列标注</b>：BERT 风格的句子分类、命名实体识别（NER）、抽取式问答。</li>
+    <li><b>句向量与检索</b>：Sentence-BERT、BGE 等，把句子编成向量，用于语义搜索。</li>
+    <li><b>重排序（reranker）</b>：用编码器同时看查询和候选文档，给相关性打分。</li>
+    <li><b>编码器–解码器模型</b>：T5（文本生成）、Whisper（语音识别）的编码端。</li>
+    <li><b>视觉</b>：ViT 把图像切成块当 token，用编码器处理；CLIP 用图像编码器和文本编码器把图和文放到同一空间。</li>
+  </ul>
+
+  <h3>原论文里一次翻译的数据流</h3>
+  <div class="flow">
+    <div class="flow-row">
+      <div class="box">源句<br>我 爱 你</div>
+      <span class="arrow">→</span>
+      <div class="box">嵌入 + 位置编码</div>
+      <span class="arrow">→</span>
+      <div class="box h">编码器 N 层<br>一次算出 <b>H</b></div>
+    </div>
+    <div class="arrow-col"><span>↓</span>H 送给解码器每一层的交叉注意力</div>
+    <div class="flow-row">
+      <div class="box y">&lt;BOS&gt; … 已生成的词</div>
+      <span class="arrow">→</span>
+      <div class="box p">解码器 N 层<br>自注意力 → 交叉注意力 → FFN</div>
+      <span class="arrow">→</span>
+      <div class="box out">logits → softmax<br>选出下一个词</div>
+    </div>
+    <div class="arrow-col"><span>↓</span>选出的词作为下一步输入，直到 &lt;EOS&gt;</div>
+  </div>
+  <p>编码器把源句读完，得到矩阵 H（每一行对应源句的一个词）。解码器逐个写出目标词：每一步先用掩码自注意力看已经写出的词，再用交叉注意力去 H 里取需要的信息，最后预测下一个词。第 9～13 章会把这张图逐步展开。</p>
+
+  <div class="mis">
+    <strong>常见误区</strong>
+    GPT、LLaMA 没有编码器，也没有交叉注意力，它们只是「根据前文续写」。BERT 没有解码器，不能按自回归方式逐词生成（原版 BERT 的预训练目标是掩码语言模型）。不要把「Transformer」和「GPT」画等号：后者只是 Transformer 家族里的一种。
+  </div>
+  <div class="quiz">
+    <strong>自测</strong>
+    <div class="qitem">
+      <div class="qi">Q1. 用 BERT 做翻译和用原版 Transformer 做翻译，结构上差在哪里？</div>
+      <button type="button" class="reveal">显示答案</button>
+      <div class="ans">原版 Transformer 是编码器–解码器：解码器有交叉注意力，能对着源句的 H 逐词生成译文。BERT 只有编码器，输出的是每个位置的双向表示，本身没有「一个一个往外写词」的解码器。要做生成，需要另外加解码端（例如 BERT 做编码器、再接一个解码器），或改用 T5、GPT 这类模型。</div>
+    </div>
+    <div class="qitem">
+      <div class="qi">Q2. LLaMA 翻译「我爱你」时，有没有一个叫 H 的编码器输出？</div>
+      <button type="button" class="reveal">显示答案</button>
+      <div class="ans">没有。LLaMA 是仅解码器模型，源句和已经生成的译文都放在同一段上下文里，只用因果自注意力。不存在单独的编码器输出 H，也就没有交叉注意力。</div>
+    </div>
+  </div>
+  <div class="ch-nav"><a href="#ch0">← 第 0 章</a><a href="#ch2">第 2 章 →</a></div>
+</section>
+
+<!-- ========== CH 2 ========== -->
+<section class="ch" id="ch2">
+  <h2><span class="n">2</span>Token、嵌入、位置编码和 d<sub>model</sub></h2>
+  <p class="lead">文字不能直接进模型。先切成 token，再变成固定长度的向量。这个长度就叫 d<sub>model</sub>。</p>
+
+  <h3>从文字到向量</h3>
+  <ol>
+    <li><b>分词</b>：把句子切成 token，每个 token 对应一个整数编号。玩具里一个汉字或一个英文单词就是一个 token；真实模型常用子词（BPE、SentencePiece）。</li>
+    <li><b>词嵌入</b>：用编号查一张「词表大小 × d<sub>model</sub>」的表，得到一个 d<sub>model</sub> 维向量。论文 3.4 节还把嵌入乘以 √d<sub>model</sub>。</li>
+    <li><b>位置编码</b>：注意力本身看不见词的顺序（把词打乱，输出只是跟着换位置），所以必须把位置信息加进去。原论文用正弦位置编码，与词向量<b>相加</b>，不是拼接（论文 3.5 节）。</li>
+  </ol>
+
+  <h3>d<sub>model</sub> 是什么</h3>
+  <p>d<sub>model</sub> 是每个 token 向量的长度，也叫隐藏维度。原论文取 <b>512</b>。每个词进来是 512 维，每一层的输入和输出也都是 512 维。正因为宽度不变，残差连接 x + Sublayer(x) 才能直接相加，层才能一层层往上叠。</p>
+  <p>它决定了主要矩阵的形状（论文 3.1、3.2、3.3 节）：</p>
+  <div class="tbl-wrap"><table>
+    <tr><th>对象</th><th>形状（d<sub>model</sub>=512，8 头）</th></tr>
+    <tr><td>词嵌入</td><td>词表大小 × 512</td></tr>
+    <tr><td>每个头的 W<sub>Q</sub>、W<sub>K</sub>、W<sub>V</sub></td><td>512 × d<sub>k</sub>，d<sub>k</sub>=512/8=64</td></tr>
+    <tr><td>W<sub>O</sub></td><td>512 × 512</td></tr>
+    <tr><td>FFN</td><td>先 512→2048，再 2048→512（d<sub>ff</sub>=4×d<sub>model</sub>）</td></tr>
+    <tr><td>LayerNorm 的 γ、β</td><td>各 512 个</td></tr>
+  </table></div>
+  <p>d<sub>model</sub> 越大，每个 token 能装的信息越多，参数量大致按 d<sub>model</sub>² 增长。对照：BERT-base 是 768，LLaMA-2-7B 是 4096。玩具里为了把数字画出来，把它缩成了 4。</p>
+
+  <h3>正弦位置编码（不训练）</h3>
+  <div class="eq">PE(pos, 2i) = sin(pos / 10000<sup>2i/d<sub>model</sub></sup>)&emsp;&emsp;PE(pos, 2i+1) = cos(pos / 10000<sup>2i/d<sub>model</sub></sup>)</div>
+  <p class="cite">论文 3.5 节。这是公式算出来的，没有可训练参数。</p>
+  <p>论文也试过可学习的位置嵌入，效果几乎相同；选择正弦形式，是希望能外推到训练时没见过的更长序列。现代 LLM（LLaMA、Qwen 等）多改用 RoPE：不再把位置向量加到输入上，而是在注意力里旋转 Q 和 K，使点积只取决于相对位置（Su et al., arXiv 2104.09864）。</p>
+
+  <div class="demo">
+    <strong>玩具例子：源句「我 爱 你」的输入 X = √d<sub>model</sub>·E + PE</strong>
+    嵌入 E：我 = [1, 0, −1, 0]，爱 = [0, 1, 0, −1]，你 = [−1, 0, 1, 0]，再乘 2，加上正弦 PE。得到编码器输入 X（已核对）：
+    <div class="tbl-wrap"><table>
+      <tr><th>词</th><th class="num">第 1 维</th><th class="num">第 2 维</th><th class="num">第 3 维</th><th class="num">第 4 维</th></tr>
+      <tr><td>我</td><td class="num">2.00</td><td class="num">1.00</td><td class="num hl">−2.00</td><td class="num">1.00</td></tr>
+      <tr><td>爱</td><td class="num">0.84</td><td class="num">2.54</td><td class="num">0.01</td><td class="num hl">−1.00</td></tr>
+      <tr><td>你</td><td class="num">−1.09</td><td class="num">−0.42</td><td class="num">2.02</td><td class="num">1.00</td></tr>
+    </table></div>
+    「爱」这一行最后一维是 −1.00，下一章就从这类负数讲起。
+  </div>
+
+  <div class="mis">
+    <strong>常见误区</strong>
+    d<sub>model</sub> 不是层数，也不是头数，只是向量宽度。位置编码是<b>加</b>到嵌入上，不是拼在后面（拼在后面会改变向量长度，和 d<sub>model</sub> 对不上）。原论文的正弦 PE <b>不参与训练</b>；不要把它和后面会学的 W<sub>Q</sub> 混为一谈。
+  </div>
+  <div class="quiz">
+    <strong>自测</strong>
+    <div class="qitem">
+      <div class="qi">Q1. 为什么每一层的输出必须仍是 d<sub>model</sub> 维？</div>
+      <button type="button" class="reveal">显示答案</button>
+      <div class="ans">残差是 x + Sublayer(x)，两项必须同形才能相加。下一层也期待收到 d<sub>model</sub> 维的输入。所以多头拼接之后要用 W<sub>O</sub> 投回 512 维，FFN 升到 2048 之后也要再降回 512。</div>
+    </div>
+    <div class="qitem">
+      <div class="qi">Q2. 原论文的位置编码有没有训练参数？</div>
+      <button type="button" class="reveal">显示答案</button>
+      <div class="ans">没有。它由正弦、余弦公式直接算出来（论文 3.5 节）。论文也对比过可学习的位置嵌入，效果接近，但正式模型用的是正弦形式。</div>
+    </div>
+  </div>
+  <div class="ch-nav"><a href="#ch1">← 第 1 章</a><a href="#ch3">第 3 章 →</a></div>
+</section>
+
+
+<!-- ========== CH 3 ========== -->
+<section class="ch" id="ch3">
+  <h2><span class="n">3</span>向量里的负数代表什么</h2>
+  <p class="lead">单独一个负数没有固定含义，它只是向量在某个方向上的坐标。正负表示朝哪一边，绝对值表示偏得有多远。不要把它理解成「少」或者「不好」。</p>
+  <p>可以想成地图上的坐标：x = −3 不是「东西少」，而是「在原点西边 3 格」。向量的每一维也一样，只是这个方向是训练过程中自己学出来的，人通常说不清某一维具体代表什么特征。</p>
+
+  <h3>负数在计算的哪一步出现、哪一步消失</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>计算步骤</th><th>可否为负</th><th>说明</th></tr>
+    <tr><td>输入 X，以及 Q、K、V</td><td>可以</td><td>「爱」的 X 是 [0.84, 2.54, 0.01, <span class="hl">−1.00</span>]。权重矩阵本身也有正有负，相乘之后自然有负数。</td></tr>
+    <tr><td>分数 S = QK<sup>⊤</sup>/√d<sub>k</sub></td><td>可以</td><td>点积为负，说明两个向量方向大致相反，也就是不太相关。编码器里「我」对「你」的分数是 −0.585。</td></tr>
+    <tr><td>softmax 之后的 A</td><td class="ok"><b>全部为正</b></td><td>softmax 先取 e<sup>x</sup>，e 的负数次方也大于 0。负分数只会变成很小的正权重。A 的每一行加起来等于 1。</td></tr>
+    <tr><td>Z = A·V</td><td>可以</td><td>权重都是正的，但 V 里有负数，加权平均后照样可以为负。见下面的算式。</td></tr>
+    <tr><td>残差 + LayerNorm</td><td>一定有</td><td>LayerNorm 减去均值再除以标准差，结果大约一半在 0 以上、一半在 0 以下。H 里「你」是 [<span class="hl">−1.204</span>, <span class="hl">−0.611</span>, 1.422, 0.393]。</td></tr>
+    <tr><td>FFN 里的 ReLU</td><td class="ok">负输入变 0</td><td>max(0, x) 是整层里唯一「砍掉」负数的地方。再乘 W<sub>2</sub> 之后，输出仍然可以为负。</td></tr>
+  </table></div>
+
+  <h3>Z 有负数是怎么来的（真实算式）</h3>
+  <p>以编码器里「爱」这一行为例。注意力权重 A 全是正数：看「我」0.584，看自己 0.178，看「你」0.238。V 的第 3 维分别是 我 −2.00、爱 0.01、你 2.02。加权平均：</p>
+  <div class="eq">z<sub>3</sub> = 0.584×(−2.00) + 0.178×0.01 + 0.238×2.02 = −1.169 + 0.002 + 0.481 = <span style="color:#ffd54f">−0.686</span></div>
+  <p>「爱」最关注的是「我」（0.584），而「我」在这一维上是 −2.00，所以结果被拉成了负数。加权平均一定落在这一列的最小值和最大值之间（这里是 −2.00 到 2.02），所以只要 V 某一列有负数，Z 就可能是负数。它表示「爱」的新向量在这个方向上主要吸收了「我」的特征。</p>
+  <p>真正有意义的是负数带来的<b>效果</b>：</p>
+  <ul>
+    <li>点积 Q·K 为负：两个向量方向大致相反，softmax 之后分给它的注意力很少。</li>
+    <li>V 里有负数：加权平均时，这一维会把结果往反方向拉。</li>
+    <li>FFN 第一层输出为负：ReLU 变成 0，相当于这个神经元没被激活（Geva 2021 把它看成「这条记忆没被匹配到」）。</li>
+    <li>LayerNorm 后的负数：表示这一维比这个向量自己的平均值低，是相对值。</li>
+  </ul>
+  <div class="mis">
+    <strong>常见误区</strong>
+    负数 ≠ 错误，也 ≠ 「这个词不重要」。它和正数一样携带信息。有了正负两个方向，向量才能表达「相关」和「相反」。从头到尾，只有 softmax 的输出 A 一定不是负数。
+  </div>
+  <div class="quiz">
+    <strong>自测</strong>
+    <div class="qitem">
+      <div class="qi">Q1. A 的每个数都是正的，Z 为什么还可以是负数？</div>
+      <button type="button" class="reveal">显示答案</button>
+      <div class="ans">Z 的每一维是对 V 那一列的加权平均。权重为正，但 V 可以为负。只要被关注的那些位置在这一维上负数占的比重大，Z 就是负数。上面「爱」的第 3 维就是 −0.686。</div>
+    </div>
+    <div class="qitem">
+      <div class="qi">Q2. 分数 S 是负数时，softmax 之后会变成 0 吗？</div>
+      <button type="button" class="reveal">显示答案</button>
+      <div class="ans">不会。e 的任何实数次方都大于 0，所以权重是一个很小的正数，不是 0。只有掩码把分数设成 −∞ 时（解码器的未来位置），e<sup>−∞</sup>=0，权重才是严格的 0。</div>
+    </div>
+  </div>
+  <div class="ch-nav"><a href="#ch2">← 第 2 章</a><a href="#ch4">第 4 章 →</a></div>
+</section>
+
+<!-- ========== CH 4 ========== -->
+<section class="ch" id="ch4">
+  <h2><span class="n">4</span>自注意力逐步计算</h2>
+  <p class="lead">自注意力让每个词按相关度，从句中所有词（包括自己）取信息。公式是论文的式 (1)。下面用编码器处理「我 爱 你」的真实数字，一步一步算。</p>
+
+  <div class="eq">Attention(Q, K, V) = softmax<span>(</span><span class="frac"><span class="num">QK<sup>⊤</sup></span><span class="den">√d<sub>k</sub></span></span><span>)</span> · V</div>
+  <p class="cite">论文 3.2.1 节，式 (1)。玩具里 d<sub>k</sub>=4，√d<sub>k</sub>=2。</p>
+
+  <h3>每一步做什么</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>步骤</th><th>算式</th><th>形状（n=3, d=4）</th></tr>
+    <tr><td>① 线性投影</td><td>Q = X W<sub>Q</sub>，K = X W<sub>K</sub>，V = X W<sub>V</sub></td><td>X、Q、K、V 都是 3×4；W 是 4×4</td></tr>
+    <tr><td>② 打分</td><td>S = QK<sup>⊤</sup> / √d<sub>k</sub></td><td>S 是 3×3</td></tr>
+    <tr><td>③ 按行 softmax</td><td>A = softmax(S)</td><td>A 是 3×3，每行和为 1</td></tr>
+    <tr><td>④ 加权平均</td><td>Z = A V</td><td>Z 是 3×4</td></tr>
+  </table></div>
+  <p>W<sub>Q</sub>、W<sub>K</sub>、W<sub>V</sub> 是训练出来的参数，同一层里所有位置共用同一套（但每一层自己有一套，见第 7 章）。玩具里编码器的 W<sub>Q</sub> 和 W<sub>V</sub> 是单位矩阵，所以 Q = V = X；W<sub>K</sub> 不是单位矩阵，K 和 X 不同。</p>
+
+  <h3>行是「谁在看」，列是「被看的是谁」</h3>
+  <p>注意力矩阵 A 的<b>第 i 行</b>是第 i 个词的 Q 和所有词的 K 算出的分布，softmax 按行做，所以每行加起来等于 1。<b>第 j 列</b>是每个词分给第 j 个词多少注意力，列没有归一化，列加起来不一定是 1。</p>
+
+  <div class="demo">
+    <strong>编码器自注意力权重 A（已核对）</strong>
+    <div class="tbl-wrap"><table>
+      <tr><th>行 = 谁在看</th><th class="num">看「我」</th><th class="num">看「爱」</th><th class="num">看「你」</th><th>行和</th></tr>
+      <tr><td>我</td><td class="num">0.283</td><td class="num hl">0.672</td><td class="num">0.045</td><td>1.000</td></tr>
+      <tr><td>爱</td><td class="num hl">0.584</td><td class="num">0.178</td><td class="num">0.238</td><td>1.000</td></tr>
+      <tr><td>你</td><td class="num">0.032</td><td class="num hl">0.718</td><td class="num">0.250</td><td>1.000</td></tr>
+    </table></div>
+    「爱」看「我」最多（0.584）。下一步 Z = A V 时，「爱」的新向量就是 0.584·V<sub>我</sub> + 0.178·V<sub>爱</sub> + 0.238·V<sub>你</sub>。第 3 维的计算就是上一章的 −0.686。完整的 Z「爱」一行是 [1.058, 0.936, −0.686, 0.645]。
+  </div>
+
+  <h3>为什么要除以 √d<sub>k</sub></h3>
+  <p>若 Q、K 各维独立、均值 0、方差 1，点积的方差等于 d<sub>k</sub>。d<sub>k</sub> 越大，点积越大，softmax 会挤到接近 one-hot 的饱和区，梯度变小。除以 √d<sub>k</sub> 后方差回到 1。这一理由见论文 3.2.1 节脚注。√d<sub>k</sub> 是固定常数，不是训练参数。</p>
+
+  <h3>为什么 K 和 V 要分开</h3>
+  <p>K 负责「怎么被找到」（和 Q 做匹配），V 负责「匹配成功后给出什么内容」。如果 K 和 V 是同一个向量，就无法做到「因为特征 A 而被选中，却贡献特征 B 的信息」。所以即使它们都从同一个 X 乘出来，也要用两套不同的权重 W<sub>K</sub>、W<sub>V</sub>。</p>
+
+  <div class="anim" id="anim-attn">
+    <div class="anim-hd"><h4>动画 A：自注意力逐步计算（真实数字）</h4></div>
+    <canvas width="1000" height="560" aria-label="自注意力动画"></canvas>
+    <div class="bar"><div></div></div>
+    <div class="anim-cap"></div>
+    <div class="anim-ctrl">
+      <button type="button" data-act="prev">◀ 上一步</button>
+      <button type="button" data-act="play" class="primary">▶ 播放</button>
+      <button type="button" data-act="next">下一步 ▶</button>
+      <button type="button" data-act="replay">↺ 重播</button>
+      <div class="dots"></div>
+    </div>
+    <p class="hint">左右滑动也可切换步骤。数字来自玩具编码器，已用 numpy 核对。</p>
+  </div>
+
+  <div class="mis">
+    <strong>常见误区</strong>
+    列加起来一般不等于 1，不要按列读「这个词总共被看了多少」当成概率。Z 是 V 各行的加权平均，可以为负数。softmax 本身没有参数；缩放因子 √d<sub>k</sub> 也不是学出来的。
+  </div>
+  <div class="quiz">
+    <strong>自测</strong>
+    <div class="qitem">
+      <div class="qi">Q1. 注意力矩阵是 3×3。如果改成交叉注意力，解码器有 4 个词、源句有 3 个词，形状是多少？</div>
+      <button type="button" class="reveal">显示答案</button>
+      <div class="ans">n<sub>tgt</sub> × n<sub>src</sub> = 4×3。行仍是「谁在看」（解码器的词），列是「被看的是谁」（源句的词）。第 10 章会看到这个 4×3 矩阵，其中 love 那一行看「你」的权重是 0.901。</div>
+    </div>
+    <div class="qitem">
+      <div class="qi">Q2. 「爱」的 Q 为什么要和三个词的 K 都做点积，而不能只用「爱」自己的 K？</div>
+      <button type="button" class="reveal">显示答案</button>
+      <div class="ans">自注意力的目的就是让「爱」决定要从句中哪些词取信息。只用自己的 K，就变成只看自己，无法融合「我」和「你」的信息。三个点积经过 softmax 得到 0.584、0.178、0.238，再按这个比例混合三个 V。</div>
+    </div>
+  </div>
+  <div class="ch-nav"><a href="#ch3">← 第 3 章</a><a href="#ch5">第 5 章 →</a></div>
+</section>
+
+<!-- ========== CH 5 ========== -->
+<section class="ch" id="ch5">
+  <h2><span class="n">5</span>多头注意力与 Concat</h2>
+  <p class="lead">原论文不是只用一套 Q、K、V，而是同时用 h=8 个头，每个头从一个略有不同的子空间看句子，最后再拼起来（论文 3.2.2 节）。</p>
+
+  <div class="eq">MultiHead(Q, K, V) = Concat(head<sub>1</sub>, …, head<sub>h</sub>) W<sup>O</sup></div>
+  <p class="cite">论文 3.2.2 节。head<sub>i</sub> = Attention(Q W<sub>i</sub><sup>Q</sup>, K W<sub>i</sub><sup>K</sup>, V W<sub>i</sub><sup>V</sup>)。</p>
+
+  <h3>每个头的形状</h3>
+  <p>d<sub>model</sub>=512 被拆成 8 个头，每个头的维度 d<sub>k</sub>=d<sub>v</sub>=64。每个头有自己的 W<sub>Q</sub>、W<sub>K</sub>、W<sub>V</sub>（各 512×64）。8 个头的 W<sub>Q</sub> 拼起来，正好是一个 512×512 的矩阵（K、V 同理）。因为每个头变窄了，总计算量和「单头全维度」相近，这是论文选择多头的理由之一。</p>
+
+  <h3>Concat 是加列，不是加行</h3>
+  <p>每个头输出 Z<sub>i</sub>，形状是 n×64（n 是词数）。8 个头<b>沿最后一维横着拼</b>：</p>
+  <div class="eq">Concat(Z<sub>1</sub>, …, Z<sub>8</sub>) = [ Z<sub>1</sub> | Z<sub>2</sub> | … | Z<sub>8</sub> ]&emsp;形状 n×(8×64) = n×512</div>
+  <p><b>行数 n 不变</b>，每一行仍然对应同一个词。拼接的意思是：把同一个词在 8 个头里得到的 64 维结果首尾相连，变成一条 512 维的向量。然后乘以 W<sub>O</sub>（512×512），输出还是 n×512，正好回到 d<sub>model</sub>，可以和残差 X 相加。</p>
+  <p>如果误当成加行，就会变成 8n×64，等于把一个词拆成了 8 个词，后面就没法和 X 对齐了。</p>
+
+  <div class="anim" id="anim-concat">
+    <div class="anim-hd"><h4>动画 B：多头 Concat 沿列拼接</h4></div>
+    <canvas width="1000" height="520" aria-label="多头拼接动画"></canvas>
+    <div class="bar"><div></div></div>
+    <div class="anim-cap"></div>
+    <div class="anim-ctrl">
+      <button type="button" data-act="prev">◀ 上一步</button>
+      <button type="button" data-act="play" class="primary">▶ 播放</button>
+      <button type="button" data-act="next">下一步 ▶</button>
+      <button type="button" data-act="replay">↺ 重播</button>
+      <div class="dots"></div>
+    </div>
+    <p class="hint">本动画用原论文的 8 头、512 维示意（玩具是单头，无法演示拼接）。词数 n=3，对应「我 爱 你」。</p>
+  </div>
+
+  <h3>一层自注意力里，训练出来的参数有哪些</h3>
+  <p>以原论文编码器一层的多头自注意力为例（d<sub>model</sub>=512，8 头）：</p>
+  <ul>
+    <li><b>W<sub>Q</sub>、W<sub>K</sub>、W<sub>V</sub></b>：每个头各一组 512×64；8 个头拼起来是 3 个 512×512 的矩阵。</li>
+    <li><b>W<sub>O</sub></b>：512×512，把拼接结果投回 512 维。</li>
+  </ul>
+  <p>4 个矩阵加起来：4×512×512 = <b>1,048,576</b> 个参数。论文没有明确说注意力有没有偏置；FFN 的公式里写了 b<sub>1</sub>、b<sub>2</sub>（3.3 节），注意力的公式里没有写。PyTorch 等常见实现会给这 4 个矩阵加上偏置，多出 4×512=2,048 个，合计 <b>1,050,624</b>。</p>
+  <p>注意力后面的「残差 + LayerNorm」还有 γ 和 β，各 512 个，共 1,024 个。严格来说这属于子层外面的归一化，不算注意力计算本身。</p>
+  <p>不参与训练的：缩放因子 √d<sub>k</sub>=8（原论文，固定值）；softmax 没有参数；正弦位置编码按公式计算。</p>
+
+  <div class="mis">
+    <strong>常见误区</strong>
+    Concat 不是添行，是添列。一层只有一个 W<sub>O</sub>，不是每个头一个（每个头有自己的 W<sub>Q</sub>、W<sub>K</sub>、W<sub>V</sub>）。实现里有时会把 W<sub>Q</sub>、W<sub>K</sub>、W<sub>V</sub> 融合成一次矩阵乘，那只是速度优化，参数仍是独立的三套。
+  </div>
+  <div class="quiz">
+    <strong>自测</strong>
+    <div class="qitem">
+      <div class="qi">Q1. 8 个头的输出各是 3×64。「拼接」之后形状是 3×512 还是 24×64？</div>
+      <button type="button" class="reveal">显示答案</button>
+      <div class="ans">3×512。沿列拼接，行数（词数）不变。若是 24×64，就变成了 24 个词，无法和原来的 3 行残差相加。</div>
+    </div>
+    <div class="qitem">
+      <div class="qi">Q2. 一层注意力有几个 W<sub>O</sub>？它的形状为什么是 512×512？</div>
+      <button type="button" class="reveal">显示答案</button>
+      <div class="ans">一层一个。Concat 之后是 n×512，W<sub>O</sub> 是 512×512，相乘后仍是 n×512，与 d<sub>model</sub> 和残差对齐。如果每个头各乘一个 64×64 的矩阵再拼接，效果不同，也不是论文的写法。</div>
+    </div>
+  </div>
+  <div class="ch-nav"><a href="#ch4">← 第 4 章</a><a href="#ch6">第 6 章 →</a></div>
+</section>
+
+
+<!-- ========== CH 6 ========== -->
+<section class="ch" id="ch6">
+  <h2><span class="n">6</span>残差、LayerNorm 和 FFN</h2>
+  <p class="lead">注意力只是一层里的第一个子层。它的输出还要加上残差、做归一化，再经过一个逐位置的前馈网络（FFN）。</p>
+
+  <h3>残差 + LayerNorm</h3>
+  <p>原论文每个子层都是（论文 3.1 节）：</p>
+  <div class="eq">LayerNorm( x + Sublayer(x) )</div>
+  <p>这叫 <b>Post-LN</b>：先做子层和残差相加，再归一化。残差让梯度可以直接走「捷径」回到浅层，深层网络才容易训练。LayerNorm 对每个 token 自己的 d<sub>model</sub> 个分量减均值、除标准差，再乘 γ、加 β（γ、β 是训练参数，各 d<sub>model</sub> 个）。</p>
+  <p>从 GPT-2 起，多数模型改用 <b>Pre-LN</b>：x + Sublayer(LayerNorm(x))，训练更稳定（Xiong et al., 2020, arXiv 2002.04745）。LLaMA 进一步把 LayerNorm 换成 RMSNorm（不做减均值）。本文按原论文的 Post-LN 讲。</p>
+
+  <h3>FFN：先升维，再降回来</h3>
+  <div class="eq">FFN(x) = max(0, x W<sub>1</sub> + b<sub>1</sub>) W<sub>2</sub> + b<sub>2</sub></div>
+  <p class="cite">论文 3.3 节。max(0, ·) 就是 ReLU。原论文 d<sub>model</sub>=512 → d<sub>ff</sub>=2048 → 512。</p>
+  <p>FFN 对每个位置<b>单独</b>做，不同词之间在这一步不交换信息（信息交换已经在注意力里完成）。它提供了注意力所没有的<b>非线性</b>：注意力的 Z = A V 本质上是 V 的线性组合（权重来自 softmax，对 V 仍是线性的），ReLU 才引入真正的非线性。</p>
+  <p>参数量：W<sub>1</sub> 是 512×2048，W<sub>2</sub> 是 2048×512，加上偏置，共 2,099,712。在编码器一层的 3,152,384 个参数里，FFN 约占 <b>2/3</b>（精确值 66.6%）。</p>
+  <p>Geva 等人（2021, arXiv 2012.14913）把 FFN 看成一种键值记忆：W<sub>1</sub> 的行像「键」，用来匹配当前 token；被 ReLU 激活的那些单元，再通过 W<sub>2</sub> 取出对应的「值」。第一层输出为负时被 ReLU 置 0，相当于这条记忆没被匹配到。现代模型常用 SwiGLU 代替 ReLU，MoE（混合专家）则是多个 FFN 按输入选择使用。</p>
+
+  <h3>编码器一层的完整顺序</h3>
+  <div class="flow">
+    <div class="flow-row">
+      <div class="box">x = h<sup>(ℓ−1)</sup></div>
+      <span class="arrow">→</span>
+      <div class="box q">多头自注意力<br>Z，再 ×W<sub>O</sub></div>
+      <span class="arrow">→</span>
+      <div class="box y">残差+LN<br>x<sub>1</sub> = LN(x+O)</div>
+      <span class="arrow">→</span>
+      <div class="box p">FFN<br>512→2048→512</div>
+      <span class="arrow">→</span>
+      <div class="box out">残差+LN<br>h<sup>(ℓ)</sup> = LN(x<sub>1</sub>+FFN)</div>
+    </div>
+  </div>
+  <p>解码器一层多一个交叉注意力子层，夹在自注意力和 FFN 之间，第 10 章再细讲。</p>
+
+  <div class="mis">
+    <strong>常见误区</strong>
+    FFN 不是在词和词之间再做一次注意力，它是每个词各自通过同一个两层网络。注意力输出看起来像加权平均，几乎是线性的，非线性主要来自 FFN 的激活函数。不要把 LayerNorm 的 γ、β 漏掉：它们是要训练的，虽然数量远小于矩阵权重。
+  </div>
+  <div class="quiz">
+    <strong>自测</strong>
+    <div class="qitem">
+      <div class="qi">Q1. 为什么说「注意力几乎是线性的，需要 FFN 提供非线性」？</div>
+      <button type="button" class="reveal">显示答案</button>
+      <div class="ans">Z = A V，对 V 来说就是线性组合。A 由 Q、K 经 softmax 得到，softmax 本身是非线性的，但这一步只是在选权重；混合信息时仍然是加权求和。没有 FFN 的 ReLU（或 SwiGLU），模型表达能力会弱很多。这也是 FFN 占一层里大部分参数的原因之一。</div>
+    </div>
+    <div class="qitem">
+      <div class="qi">Q2. 原论文的 LayerNorm 是加在子层之前还是之后？</div>
+      <button type="button" class="reveal">显示答案</button>
+      <div class="ans">之后，即 Post-LN：LayerNorm(x + Sublayer(x))，见论文 3.1 节。现在的 LLM 多用 Pre-LN，LLaMA 再用 RMSNorm。公式不同，但「残差相加、宽度保持 d<sub>model</sub>」这一点没变。</div>
+    </div>
+  </div>
+  <div class="ch-nav"><a href="#ch5">← 第 5 章</a><a href="#ch7">第 7 章 →</a></div>
+</section>
+
+<!-- ========== CH 7 ========== -->
+<section class="ch" id="ch7">
+  <h2><span class="n">7</span>层与头的关系、训练方式和参数量</h2>
+  <p class="lead">头属于层：每一层里有一个多头注意力子层，子层里有 h 个头并行计算。层与层是串行的：上一层的输出是下一层的输入。</p>
+
+  <h3>头在层里面，层一层层往上</h3>
+  <ul>
+    <li><b>头属于层</b>：原论文编码器 6 层，每层 8 个头，共 48 个头。每个头有自己的 W<sub>Q</sub>、W<sub>K</sub>、W<sub>V</sub>（各 512×64）。不同层的头之间<b>不共享</b>参数。</li>
+    <li><b>同一层的头并行</b>：8 个头拿同一个输入 X，各自算注意力，Concat 后再乘这一层唯一的 W<sub>O</sub>。</li>
+    <li><b>层是串行的</b>：第 1 层的输出（经过残差、LayerNorm、FFN）是第 2 层的输入。第 2 层的 8 个头在这个<b>新输入</b>上重新算注意力。</li>
+  </ul>
+  <p>可以记：头决定一层里同时从几个角度看句子，层决定这个过程反复做几次。解码器也一样，只是每层有<b>两个</b>多头注意力（掩码自注意力和交叉注意力），各 8 个头。</p>
+  <p>原论文 6 个编码器层 + 6 个解码器层，注意力权重一共 18 套（6 套编码器自注意力 + 6 套解码器自注意力 + 6 套交叉注意力）。</p>
+
+  <h3>参数是隔离的，训练不是分开的</h3>
+  <p>每一层都有自己的一套 W<sub>Q</sub>、W<sub>K</sub>、W<sub>V</sub>、W<sub>O</sub> 和 FFN 的 W<sub>1</sub>、W<sub>2</sub>，层与层不共享。同一层里每个头的投影矩阵也各自独立。</p>
+  <p>但训练是<b>端到端一起</b>做的，不是先训好第 1 层再训第 2 层：</p>
+  <ol>
+    <li>输入一个句子对，前向一路算到解码器的输出概率。</li>
+    <li>算交叉熵损失（与正确的目标词比较）。</li>
+    <li>反向传播一次，从输出层往回把梯度传到每一层的每个矩阵。</li>
+    <li>优化器同时更新所有参数。论文用 Adam（第 5.3 节，β<sub>1</sub>=0.9，β<sub>2</sub>=0.98，ε=10<sup>−9</sup>，带 warmup 的学习率）。</li>
+  </ol>
+  <p>所以第 3 层的 W<sub>Q</sub> 收到的梯度，取决于它后面所有层怎么用它的输出。各层在同一个损失下一起变化，最后自然分工（有的层更偏语法，有的更偏语义）。</p>
+  <p>论文 3.4 节：<b>共享</b>的只有两端的词嵌入，以及嵌入与输出投影矩阵（pre-softmax 线性层用同一张表）。ALBERT 这类后来的模型会故意让所有层共享同一套矩阵来减少参数，原版 Transformer 不这样做。</p>
+
+  <h3>参数量（已核对）</h3>
+  <p>按常见实现（注意力带偏置，与 PyTorch 默认一致）计算，d<sub>model</sub>=512，d<sub>ff</sub>=2048：</p>
+  <div class="tbl-wrap"><table>
+    <tr><th>部分</th><th class="num">算式</th><th class="num">参数量</th></tr>
+    <tr><td>一个注意力子层</td><td class="num">4×(512×512+512)</td><td class="num">1,050,624</td></tr>
+    <tr><td>一个 FFN</td><td class="num">512×2048+2048+2048×512+512</td><td class="num">2,099,712</td></tr>
+    <tr><td>一组 LayerNorm（γ、β）</td><td class="num">2×512</td><td class="num">1,024</td></tr>
+    <tr><td>编码器一层（注意力+FFN+2 组 LN）</td><td class="num"></td><td class="num hl">3,152,384</td></tr>
+    <tr><td>解码器一层（2 个注意力+FFN+3 组 LN）</td><td class="num"></td><td class="num hl">4,204,032</td></tr>
+    <tr><td>6+6 层合计</td><td class="num">6×(3,152,384+4,204,032)</td><td class="num">44,138,496</td></tr>
+    <tr><td>共享词嵌入（词表按 37,000，论文 5.1 节）</td><td class="num">37000×512</td><td class="num">18,944,000</td></tr>
+    <tr><td>全模型合计</td><td class="num"></td><td class="num hl">63,082,496</td></tr>
+  </table></div>
+  <p>论文表 3 写的是 <b>65M</b>。精确加总约为 <b>63.1M</b>。差额来自论文未写全的细节，例如词表的准确大小、是否为注意力使用偏置等。不要把「层参数加嵌入恰好等于 65M」当成精确值。</p>
+
+  <div class="mis">
+    <strong>常见误区</strong>
+    各层参数独立，并不等于各层分开训练。整个模型共用一个损失、一次反向传播、同时更新。不要把「实现里把 QKV 融合成一个矩阵」理解成它们共享参数——那只是把三个独立矩阵排在一起做一次乘法。
+  </div>
+  <div class="quiz">
+    <strong>自测</strong>
+    <div class="qitem">
+      <div class="qi">Q1. 原论文解码器有 6 层。一共有多少套交叉注意力的 W<sub>K</sub><sup>c</sup>？</div>
+      <button type="button" class="reveal">显示答案</button>
+      <div class="ans">6 套。每一层有自己的交叉注意力权重，包括自己的 W<sub>Q</sub><sup>c</sup>、W<sub>K</sub><sup>c</sup>、W<sub>V</sub><sup>c</sup>、W<sub>O</sub><sup>c</sup>。W<sub>K</sub><sup>c</sup> 属于解码器这一层，不属于编码器。</div>
+    </div>
+    <div class="qitem">
+      <div class="qi">Q2. 第 2 层可以先不训练，等第 1 层训好再训吗？</div>
+      <button type="button" class="reveal">显示答案</button>
+      <div class="ans">原论文不是这样做的。所有层一起前向、一起算损失、一起反向、一起更新。第 1 层的梯度也取决于第 2 层怎么用它的输出，两者必须同时训练才能配合。</div>
+    </div>
+  </div>
+  <div class="ch-nav"><a href="#ch6">← 第 6 章</a><a href="#ch8">第 8 章 →</a></div>
+</section>
+
+<!-- ========== CH 8 ========== -->
+<section class="ch" id="ch8">
+  <h2><span class="n">8</span>关键误解：不是一层处理一个 token</h2>
+  <p class="lead">这是最容易画错的一点。<b>并不是</b>第 1 层处理「我」、第 2 层处理「爱」、第 3 层处理「你」。每个 token 都要从第 1 层一路走到最后一层。层数和句子长度没有关系：原论文固定 6 层，句子可以任意长。</p>
+
+  <div class="two">
+    <div class="mis" style="margin:0">
+      <strong>错误画法</strong>
+      第 1 层 ← 我<br>
+      第 2 层 ← 爱<br>
+      第 3 层 ← 你<br>
+      <span class="muted">一层对应一个词，层数等于句长。这是错的。</span>
+    </div>
+    <div class="tip" style="margin:0">
+      <strong>正确画法</strong>
+      我、爱、你 <b>一起</b>进入第 1 层，一起进入第 2 层，……，一起走出第 N 层。<br>
+      <span class="muted">竖着看：一个词经过所有层。横着看：一层同时处理所有词。</span>
+    </div>
+  </div>
+
+  <h3>用「我 爱 你」在 2 层模型里看</h3>
+  <p>下面假设解码器有 2 层、正在逐个生成（推理）。每一步，<b>当前这个词要走完所有层</b>，才去预测下一个词：</p>
+  <div class="tbl-wrap"><table>
+    <tr><th>步</th><th>当前 token</th><th>第 1 层</th><th>第 2 层</th><th>最后</th></tr>
+    <tr><td>1</td><td>我</td><td>处理「我」</td><td>处理「我」</td><td>选出下一个词</td></tr>
+    <tr><td>2</td><td>爱</td><td>处理「爱」（读第 1 层缓存里「我」的 k、v）</td><td>处理「爱」（读第 2 层缓存里「我」的 k、v）</td><td>选出下一个词</td></tr>
+    <tr><td>3</td><td>你</td><td>处理「你」（读本层缓存里「我」「爱」）</td><td>同样，读的是第 2 层自己的缓存</td><td>选出下一个词</td></tr>
+  </table></div>
+  <ul>
+    <li><b>竖着看</b>：一个 token 依次经过所有层，h<sup>(0)</sup> → h<sup>(1)</sup> → h<sup>(2)</sup>，到最顶层后用来选词。</li>
+    <li><b>横着看</b>：同一层随着步数增加，处理的 token 一个接一个，缓存一行一行变长。</li>
+  </ul>
+  <p>训练时和编码器里没有「逐步」这个过程：整句的 3 个 token <b>同时</b>进入每一层，一次并行算完。但同样不是一层对应一个 token，而是每一层都处理所有 token。</p>
+
+  <div class="anim" id="anim-flow">
+    <div class="anim-hd"><h4>动画 C：一个 token 穿过所有层</h4></div>
+    <canvas width="1000" height="540" aria-label="token 穿层动画"></canvas>
+    <div class="bar"><div></div></div>
+    <div class="anim-cap"></div>
+    <div class="anim-ctrl">
+      <button type="button" data-act="prev">◀ 上一步</button>
+      <button type="button" data-act="play" class="primary">▶ 播放</button>
+      <button type="button" data-act="next">下一步 ▶</button>
+      <button type="button" data-act="replay">↺ 重播</button>
+      <div class="dots"></div>
+    </div>
+    <p class="hint">先看错误画法被划掉，再看「我 爱 你」同时进入每一层。「爱」会以高亮穿过全部 6 层（原论文层数；玩具实际是 1 层）。</p>
+  </div>
+
+  <div class="mis">
+    <strong>常见误区</strong>
+    层数 ≠ 句子长度。不要根据「有几个词」去想象「该用几层」。6 层是模型的深度，是设计选择；3 个词是这一次输入的长度。另一个相关误解：中间层的输出不是预测结果，只有最后一层才去乘词表矩阵，见第 12 章。
+  </div>
+  <div class="quiz">
+    <strong>自测</strong>
+    <div class="qitem">
+      <div class="qi">Q1. 源句有 3 个词，编码器有 6 层。第 4 层处理的是哪个词？</div>
+      <button type="button" class="reveal">显示答案</button>
+      <div class="ans">三个词都处理。第 4 层的输入是第 3 层对「我」「爱」「你」各自的输出，一共 3 行，形状仍是 3×d<sub>model</sub>。不存在「第 4 层专门处理某一个词」这种对应。</div>
+    </div>
+    <div class="qitem">
+      <div class="qi">Q2. 生成「爱」的时候，第 1 层要不要把「我」重新算一遍？</div>
+      <button type="button" class="reveal">显示答案</button>
+      <div class="ans">「我」不会重新走一遍投影。各层缓存里已经存了「我」在该层的 k、v，第 1 层只为「爱」新算 q、k、v，再和缓存里「我」的 k、v 一起做注意力。这是第 13 章的 KV Cache。「我」和「爱」都要经过第 1 层，只是「我」是在上一步经过的。</div>
+    </div>
+  </div>
+  <div class="ch-nav"><a href="#ch7">← 第 7 章</a><a href="#ch9">第 9 章 →</a></div>
+</section>
+
+
+<!-- ========== CH 9 ========== -->
+<section class="ch" id="ch9">
+  <h2><span class="n">9</span>编码器完整流程：一次算出 H</h2>
+  <p class="lead">编码器把源句读完，输出矩阵 H。H 在整次翻译中<b>只算一次</b>，之后解码器每一步、每一层的交叉注意力都来读它。</p>
+
+  <h3>逐步计算（玩具，1 层，真实数字）</h3>
+  <ol>
+    <li><b>嵌入 + 位置编码</b>：X = 2E + PE，3×4。第 2 章已经给出，「爱」这一行是 [0.84, 2.54, 0.01, −1.00]。</li>
+    <li><b>自注意力</b>：Q=XW<sub>Q</sub>，K=XW<sub>K</sub>，V=XW<sub>V</sub>，S=QK<sup>⊤</sup>/2，A=softmax(S)，Z=AV。A 的「爱」一行是 我 0.584，爱 0.178，你 0.238（第 4 章）。</li>
+    <li><b>残差 + LayerNorm</b>：x<sub>1</sub> = LN(X + Z W<sub>O</sub>)。（玩具里 W<sub>O</sub>=I。）</li>
+    <li><b>FFN + 残差 + LayerNorm</b>：H = LN(x<sub>1</sub> + FFN(x<sub>1</sub>))。</li>
+  </ol>
+  <div class="demo">
+    <strong>编码器输出 H（已核对）</strong>
+    <div class="tbl-wrap"><table>
+      <tr><th>源词</th><th class="num">第 1 维</th><th class="num">第 2 维</th><th class="num">第 3 维</th><th class="num">第 4 维</th></tr>
+      <tr><td>我</td><td class="num">1.497</td><td class="num">−0.674</td><td class="num">−1.106</td><td class="num">0.283</td></tr>
+      <tr><td>爱</td><td class="num">−0.396</td><td class="num">1.665</td><td class="num">−0.999</td><td class="num">−0.269</td></tr>
+      <tr><td>你</td><td class="num hl">−1.204</td><td class="num hl">−0.611</td><td class="num">1.422</td><td class="num">0.393</td></tr>
+    </table></div>
+    注意「你」这一行有负数，这是 LayerNorm 之后的正常结果。H 的形状是 n<sub>src</sub> × d<sub>model</sub> = 3×4。原论文 6 层时，这里的 H 是第 6 层的输出，形状是 n<sub>src</sub> × 512。
+  </div>
+  <p>编码器是<b>双向</b>注意力：每个词都能看到全句，包括它后面的词。没有因果掩码，也<b>不需要 KV Cache</b>——整句一次并行算完。推理时源句不会随着生成而变长，所以 H 算好就固定了。</p>
+  <p>原论文有 6 个编码器层：第 1 层输入是 X，输出 h<sup>(1)</sup>；第 2 层输入是 h<sup>(1)</sup>，……；第 6 层输出才是交给解码器的 H。每一层都有自己的权重，但流程相同。</p>
+
+  <div class="mis">
+    <strong>常见误区</strong>
+    解码器每生成一个词，<b>不会</b>让编码器再算一遍。H 是不变的。交叉注意力用的 K<sup>c</sup>、V<sup>c</sup> 也不是编码器的自注意力 K、V，而是解码器这一层用<b>自己的</b> W<sub>K</sub><sup>c</sup>、W<sub>V</sub><sup>c</sup> 去乘 H 得到的，见下一章。
+  </div>
+  <div class="quiz">
+    <strong>自测</strong>
+    <div class="qitem">
+      <div class="qi">Q1. 生成到第三个目标词时，H 会不会多出一行？</div>
+      <button type="button" class="reveal">显示答案</button>
+      <div class="ans">不会。H 的行数等于源句词数（这里是 3），与已经生成了几个目标词无关。变长的是解码器自注意力的 KV cache，不是 H。</div>
+    </div>
+    <div class="qitem">
+      <div class="qi">Q2. 编码器自注意力算出的 K、V，解码器交叉注意力会直接拿去用吗？</div>
+      <button type="button" class="reveal">显示答案</button>
+      <div class="ans">不会。编码器自注意力的 K、V 只在编码器内部使用，算完 H 之后通常就不再保留。交叉注意力的 K<sup>c</sup>=H W<sub>K</sub><sup>c</sup>、V<sup>c</sup>=H W<sub>V</sub><sup>c</sup>，权重属于解码器该层。</div>
+    </div>
+  </div>
+  <div class="ch-nav"><a href="#ch8">← 第 8 章</a><a href="#ch10">第 10 章 →</a></div>
+</section>
+
+<!-- ========== CH 10 ========== -->
+<section class="ch" id="ch10">
+  <h2><span class="n">10</span>解码器一层：掩码自注意力和交叉注意力</h2>
+  <p class="lead">解码器每一层有三个子层，按固定顺序做完（论文 3.1 节）：掩码自注意力 → 交叉注意力 → FFN。每个子层都带残差和 LayerNorm。</p>
+
+  <h3>三个子层的顺序和记号</h3>
+  <p>对第 ℓ 层、第 t 个目标词，输入是上一层的输出 h<sub>t</sub><sup>(ℓ−1)</sup>（第 1 层则是目标端的嵌入加位置编码，记为 h<sub>t</sub><sup>(0)</sup>）：</p>
+  <div class="eq">
+    ①&ensp;z<sub>t</sub> = Attn<sub>mask</sub>( h<sub>t</sub><sup>(ℓ−1)</sup> ; 本层 W<sub>Q</sub><sup>(ℓ)</sup>, W<sub>K</sub><sup>(ℓ)</sup>, W<sub>V</sub><sup>(ℓ)</sup> )&emsp;
+    u<sub>t</sub> = LN( h<sub>t</sub><sup>(ℓ−1)</sup> + z<sub>t</sub> W<sub>O</sub><sup>(ℓ)</sup> )
+  </div>
+  <div class="eq">
+    ②&ensp;q<sub>t</sub><sup>c</sup> = u<sub>t</sub> W<sub>Q</sub><sup>c(ℓ)</sup>,&ensp;
+    K<sup>c</sup> = H W<sub>K</sub><sup>c(ℓ)</sup>,&ensp;
+    V<sup>c</sup> = H W<sub>V</sub><sup>c(ℓ)</sup>
+  </div>
+  <div class="eq">
+    c<sub>t</sub> = softmax<span>(</span><span class="frac"><span class="num">q<sub>t</sub><sup>c</sup> (K<sup>c</sup>)<sup>⊤</sup></span><span class="den">√d<sub>k</sub></span></span><span>)</span> V<sup>c</sup>&emsp;
+    m<sub>t</sub> = LN( u<sub>t</sub> + c<sub>t</sub> W<sub>O</sub><sup>c(ℓ)</sup> )
+  </div>
+  <div class="eq">
+    ③&ensp;h<sub>t</sub><sup>(ℓ)</sup> = LN( m<sub>t</sub> + FFN(m<sub>t</sub>) )
+  </div>
+
+  <h3>两个不同的 Q</h3>
+  <p>这是一个关键区分：</p>
+  <ul>
+    <li><b>自注意力的 Q</b>：q<sub>t</sub> = h<sub>t</sub><sup>(ℓ−1)</sup> · W<sub>Q</sub><sup>(ℓ)</sup>，用来在<b>已经生成的目标词</b>里查找。</li>
+    <li><b>交叉注意力的 Q</b>：q<sub>t</sub><sup>c</sup> = u<sub>t</sub> · W<sub>Q</sub><sup>c(ℓ)</sup>，用的是自注意力<b>之后</b>的 u<sub>t</sub>，以及<b>另一套</b>权重 W<sub>Q</sub><sup>c</sup>。它去源句的 H 里查找。</li>
+  </ul>
+  <p>两套 W<sub>Q</sub> 都是这一层自己的，互不相同。交叉注意力的 W<sub>K</sub><sup>c</sup>、W<sub>V</sub><sup>c</sup> 同样属于<b>解码器这一层</b>，不属于编码器。</p>
+
+  <h3>掩码自注意力：不能看未来</h3>
+  <p>在 softmax 之前，把 S 的上三角（未来位置）设为 −∞。因为 e<sup>−∞</sup>=0，第 i 个词只能看到第 1 到第 i 个词。这就是因果掩码。训练时整句可以并行算（teacher forcing），同时又不会偷看答案。</p>
+  <div class="demo">
+    <strong>玩具解码器的掩码自注意力权重（行 = &lt;BOS&gt; I love you）</strong>
+    <div class="tbl-wrap"><table>
+      <tr><th>谁在看</th><th class="num">&lt;BOS&gt;</th><th class="num">I</th><th class="num">love</th><th class="num">you</th></tr>
+      <tr><td>&lt;BOS&gt;</td><td class="num">1.000</td><td class="num dimv">0</td><td class="num dimv">0</td><td class="num dimv">0</td></tr>
+      <tr><td>I</td><td class="num">0.326</td><td class="num">0.674</td><td class="num dimv">0</td><td class="num dimv">0</td></tr>
+      <tr><td>love</td><td class="num">0.322</td><td class="num">0.461</td><td class="num">0.217</td><td class="num dimv">0</td></tr>
+      <tr><td>you</td><td class="num">0.092</td><td class="num">0.050</td><td class="num">0.167</td><td class="num">0.692</td></tr>
+    </table></div>
+    love 那一行是 [0.322, 0.461, 0.217, 0]，看不到尚未出现的 you。右上三角全是 0，这就是掩码的效果。
+  </div>
+
+  <h3>交叉注意力：看源句，没有掩码</h3>
+  <p>K<sup>c</sup>、V<sup>c</sup> 来自编码器输出 H，与已经生成了多少目标词无关：</p>
+  <ul>
+    <li><b>行数</b>等于源句词数。翻译「我 爱 你」时，不管解码到第几步，K<sup>c</sup> 永远是 3 行。</li>
+    <li><b>没有掩码</b>：解码器的每个词都能看到源句的全部词。分数矩阵形状是 n<sub>tgt</sub> × n<sub>src</sub> = 4×3。</li>
+    <li><b>每层只算一次</b>：H 不变，所以 K<sup>c</sup>、V<sup>c</sup> 在第 1 步算好后，后面每一步直接复用，不会一步步加行。</li>
+  </ul>
+  <div class="demo">
+    <strong>交叉注意力权重 A<sup>c</sup>（已核对）</strong>
+    <div class="tbl-wrap"><table>
+      <tr><th>解码器位置（这一位置要预测的词）</th><th class="num">我</th><th class="num">爱</th><th class="num">你</th></tr>
+      <tr><td>&lt;BOS&gt;（→ 预测 I）</td><td class="num hl">0.779</td><td class="num">0.108</td><td class="num">0.113</td></tr>
+      <tr><td>I（→ 预测 love）</td><td class="num">0.146</td><td class="num hl">0.758</td><td class="num">0.097</td></tr>
+      <tr><td>love（→ 预测 you）</td><td class="num">0.023</td><td class="num">0.076</td><td class="num hl">0.901</td></tr>
+      <tr><td>you（→ 预测 &lt;EOS&gt;）</td><td class="num">0.430</td><td class="num">0.055</td><td class="num">0.515</td></tr>
+    </table></div>
+    love 这一位置要预测 you，所以交叉注意力几乎全部落在源句的「你」上（0.901）。这就是「对齐」的直观体现。
+  </div>
+
+  <h3>为什么两个注意力都要</h3>
+  <p>自注意力跟踪「已经写出了什么」（I love…），交叉注意力读取「源句在说什么」（我爱你）。去掉交叉注意力，解码器只知道前文，却不知道要翻译的内容，就退化成一个只会续写的语言模型——这也是 GPT 类模型的工作方式，它们靠把源句放进同一段上下文来弥补，而不是用交叉注意力。</p>
+
+  <div class="mis">
+    <strong>常见误区</strong>
+    交叉注意力的 K、V 不是编码器自注意力的 K、V，权重 W<sub>K</sub><sup>c</sup>、W<sub>V</sub><sup>c</sup> 属于解码器。自注意力的 Q 和交叉注意力的 Q 来自不同的输入、不同的权重。交叉注意力没有因果掩码，因为它看的是已经全部算完的源句，不存在「未来的源词」。
+  </div>
+  <div class="quiz">
+    <strong>自测</strong>
+    <div class="qitem">
+      <div class="qi">Q1. 交叉注意力里，love 的 Q 是用哪一个向量乘哪一套权重得到的？</div>
+      <button type="button" class="reveal">显示答案</button>
+      <div class="ans">用自注意力之后的 u<sub>love</sub>（即记号里的 y1 在 love 那一行）乘以本层交叉注意力自己的 W<sub>Q</sub><sup>c</sup>。不是用原始输入 Y 去乘自注意力的 W<sub>Q</sub>。玩具里 W<sub>Q</sub><sup>c</sup>=I，所以 q<sup>c</sup> 就等于 u。</div>
+    </div>
+    <div class="qitem">
+      <div class="qi">Q2. 交叉注意力的分数矩阵为什么是 4×3，而不是 4×4 或 3×3？</div>
+      <button type="button" class="reveal">显示答案</button>
+      <div class="ans">行来自解码器的 4 个位置（&lt;BOS&gt; I love you），列来自源句的 3 个词（我 爱 你）。形状一定是 n<sub>tgt</sub>×n<sub>src</sub>。4×4 会是解码器自注意力（未掩码时），3×3 会是编码器自注意力。</div>
+    </div>
+  </div>
+  <div class="ch-nav"><a href="#ch9">← 第 9 章</a><a href="#ch11">第 11 章 →</a></div>
+</section>
+
+<!-- ========== CH 11 ========== -->
+<section class="ch" id="ch11">
+  <h2><span class="n">11</span>关键误解：自注意力之后还没有预测</h2>
+  <p class="lead">自注意力做完，并没有得到预测结果。它的输出 u 只是一个 d<sub>model</sub> 维的<b>中间向量</b>。还要经过交叉注意力、FFN，并且走完所有层，最后一层的输出乘以词表矩阵，才得到 logits，才能选出下一个词。</p>
+  <p>所以交叉注意力不是「事后修改一个已有的预测」，而是在预测产生之前，把源句的信息加进这个中间向量。</p>
+
+  <h3>交叉注意力怎样作用到自注意力的结果上</h3>
+  <p>答案是<b>残差相加</b>：</p>
+  <div class="eq">m<sub>t</sub> = LN( u<sub>t</sub> + c<sub>t</sub> W<sub>O</sub><sup>c</sup> )</div>
+  <p>自注意力的结果 u<sub>t</sub> 原样保留；从源句取来的信息 c<sub>t</sub> W<sub>O</sub><sup>c</sup> 直接加在它上面，再做归一化。于是 m<sub>t</sub> 同时包含两部分：已经生成了什么（来自 u<sub>t</sub>），源句里哪部分该翻译了（来自 c<sub>t</sub>）。</p>
+  <p>另外，u<sub>t</sub> 还决定了去源句里「找什么」，因为交叉注意力的查询是 q<sub>t</sub><sup>c</sup> = u<sub>t</sub> W<sub>Q</sub><sup>c</sup>。</p>
+  <p>之后：h<sub>t</sub><sup>(ℓ)</sup> = LN(m<sub>t</sub> + FFN(m<sub>t</sub>))，送给下一层。下一层又做一次自注意力、交叉注意力和 FFN。只有最后一层的输出才去算 logits。</p>
+
+  <div class="demo">
+    <strong>用 love → 你 0.901 看完整因果</strong>
+    解码器在 love 这个位置时：
+    <ol>
+      <li>掩码自注意力让 u 融合了已经写出的「&lt;BOS&gt; I love」（权重 0.322、0.461、0.217）。这时还没有「you」这个预测。</li>
+      <li>用这个 u 生成 q<sup>c</sup>，去和源句的 K<sup>c</sup> 比较，得到交叉注意力权重：我 0.023，爱 0.076，<b>你 0.901</b>。</li>
+      <li>c 几乎就是「你」在 H 里那一行对应的 V<sup>c</sup>，经残差加进 u，再过 FFN，得到本层输出。</li>
+      <li>玩具只有 1 层，这个输出乘以词表矩阵后，预测 you 的概率是 <b>0.924</b>。</li>
+    </ol>
+    如果去掉交叉注意力，模型只知道前面写了 I love，不知道源句对应的是「你」，就很难稳定地写出 you。
+  </div>
+
+  <div class="flow">
+    <div class="flow-row">
+      <div class="box">h<sup>(ℓ−1)</sup></div>
+      <span class="arrow">→</span>
+      <div class="box q">掩码自注意力<br>得到中间向量 u<br><span class="muted">还不是预测</span></div>
+      <span class="arrow">→</span>
+      <div class="box k">交叉注意力<br>q<sup>c</sup> 来自 u，K<sup>c</sup> V<sup>c</sup> 来自 H<br>c 残差加到 u 上 → m</div>
+      <span class="arrow">→</span>
+      <div class="box p">FFN → h<sup>(ℓ)</sup></div>
+      <span class="arrow">→</span>
+      <div class="box y">下一层<br>或（最后一层）logits</div>
+    </div>
+  </div>
+
+  <div class="mis">
+    <strong>常见误区</strong>
+    「自注意力做完就已经有预测，交叉注意力再去改这个预测」——这是错的。u 不是词，也不是概率，只是中间向量。预测发生在<b>所有层都走完之后</b>。交叉注意力通过残差 m = LN(u + c W<sub>O</sub><sup>c</sup>) 进入计算，同时 u 决定去源句的哪里看。
+  </div>
+  <div class="quiz">
+    <strong>自测</strong>
+    <div class="qitem">
+      <div class="qi">Q1. 交叉注意力的输出 c 是替换 u，还是和 u 相加？</div>
+      <button type="button" class="reveal">显示答案</button>
+      <div class="ans">相加（再 LayerNorm）：m = LN(u + c W<sub>O</sub><sup>c</sup>)。u 被保留，源句信息是加进去的，不是覆盖。这和每个子层的残差写法一致（论文 3.1 节）。</div>
+    </div>
+    <div class="qitem">
+      <div class="qi">Q2. 如果把交叉注意力整段拿掉，解码器还知道源句是「我爱你」吗？</div>
+      <button type="button" class="reveal">显示答案</button>
+      <div class="ans">不知道。解码器接触源句的唯一入口就是交叉注意力（通过 H）。拿掉之后，它只看到已经生成的目标词，退化成普通的语言模型，无法完成翻译。</div>
+    </div>
+  </div>
+  <div class="ch-nav"><a href="#ch10">← 第 10 章</a><a href="#ch12">第 12 章 →</a></div>
+</section>
+
+
+<!-- ========== CH 12 ========== -->
+<section class="ch" id="ch12">
+  <h2><span class="n">12</span>自回归生成的完整循环</h2>
+  <p class="lead">中间每一层的输出都会交给下一层；<b>只有最后一层</b>的输出才用来选词。选出的词再作为下一步的输入，从第 1 层重新往上走。下面把这一整圈画完整——这是前面那张图里漏掉的部分。</p>
+
+  <h3>从最后一层到下一个词，再回到第 1 层</h3>
+  <div class="eq" style="white-space:normal;line-height:2">
+    h<sub>t</sub><sup>(0)</sup> → 第 1 层 → h<sub>t</sub><sup>(1)</sup> → 第 2 层 → ⋯ → h<sub>t</sub><sup>(N)</sup>
+    → logits = h<sub>t</sub><sup>(N)</sup> W<sub>vocab</sub> → softmax → 选出 token<sub>t+1</sub>
+    → 作为 h<sub>t+1</sub><sup>(0)</sup> 送回第 1 层
+  </div>
+  <ul>
+    <li><b>中间层的输出</b> h<sub>t</sub><sup>(ℓ)</sup>：作为第 ℓ+1 层的输入。下一层的 q、k、v 用它乘下一层的权重得到。中间层<b>不直接选词</b>。</li>
+    <li><b>最后一层的输出</b> h<sub>t</sub><sup>(N)</sup>：乘以输出矩阵 W<sub>vocab</sub>（形状为 d<sub>model</sub> × 词表大小；论文 3.4 节它与嵌入共享权重），得到每个词的 logit；softmax 之后变成概率；取出一个词。</li>
+    <li><b>选出的词</b>：查嵌入、加位置编码，变成下一步的 h<sub>t+1</sub><sup>(0)</sup>，从第 1 层重新往上算。</li>
+    <li>每一层的输出还有第二个用途：h<sub>t</sub><sup>(ℓ−1)</sup> 乘以第 ℓ 层的 W<sub>K</sub>、W<sub>V</sub> 之后存进第 ℓ 层的缓存，后面的词做注意力时会读到它（第 13 章）。</li>
+  </ul>
+
+  <h3>怎么选词</h3>
+  <p>最直接的是<b>贪心解码</b>：每次选概率最大的词。也可以按概率抽样（用 temperature 调节尖锐程度，或用 top-p / top-k 截断），不一定每次都选最大的。玩具例子用的是贪心，四步都选对了。</p>
+
+  <h3>玩具的完整四步（真实概率）</h3>
+  <p>第 1 步的输入是起始符 <span class="tok tok-bos">&lt;BOS&gt;</span>，由它预测出 I；然后 I 预测 love，love 预测 you，最后 you 预测出 <span class="tok tok-eos">&lt;EOS&gt;</span>，生成结束。编码器的 H 在这四步中始终不变。</p>
+  <div class="tbl-wrap"><table>
+    <tr><th>步</th><th>本步输入（送到第 1 层）</th><th>走完所有层之后</th><th>选出的词（贪心）</th><th>该词概率</th></tr>
+    <tr><td>1</td><td>&lt;BOS&gt;</td><td>h<sup>(N)</sup> → logits → softmax</td><td class="hl">I</td><td class="num">0.887</td></tr>
+    <tr><td>2</td><td>&lt;BOS&gt; I</td><td>只为新词 I 走所有层（旧词走缓存）</td><td class="hl">love</td><td class="num">0.977</td></tr>
+    <tr><td>3</td><td>&lt;BOS&gt; I love</td><td>只为 love 走所有层</td><td class="hl">you</td><td class="num">0.924</td></tr>
+    <tr><td>4</td><td>&lt;BOS&gt; I love you</td><td>只为 you 走所有层</td><td class="hl">&lt;EOS&gt;</td><td class="num">0.914</td></tr>
+  </table></div>
+  <p>对应的逐位置交叉熵是 0.120、0.024、0.079、0.090，平均 <b>0.078</b>（已核对）。交叉注意力在第 3 步（love 预测 you）对「你」的权重是 0.901。</p>
+  <p>玩具模型解码器是 1 层，所以 h<sup>(1)</sup> 就是 h<sup>(N)</sup>，直接去乘 W<sub>vocab</sub>。原论文 N=6：词要先穿过 6 层，<b>只有第 6 层</b>的输出才变成 logits，第 1～5 层从不直接选词。</p>
+
+  <h3>训练时不是这样逐步走的</h3>
+  <p>训练用 <b>teacher forcing</b>：把正确的目标句（右移一位，开头加 &lt;BOS&gt;）整段送给解码器，四个位置同时并行预测 I、love、you、&lt;EOS&gt;，用掩码保证看不到未来。不需要 KV Cache，也不用把模型自己的预测再喂回去（那样会更慢，而且早期训练时预测还不准）。损失是各位置交叉熵的平均。</p>
+
+  <div class="anim" id="anim-loop">
+    <div class="anim-hd"><h4>动画 D：自回归完整循环（层 → logits → 选词 → 回到第 1 层）</h4></div>
+    <canvas width="1100" height="680" aria-label="自回归完整循环动画"></canvas>
+    <div class="bar"><div></div></div>
+    <div class="anim-cap"></div>
+    <div class="anim-ctrl">
+      <button type="button" data-act="prev">◀ 上一步</button>
+      <button type="button" data-act="play" class="primary">▶ 播放</button>
+      <button type="button" data-act="next">下一步 ▶</button>
+      <button type="button" data-act="replay">↺ 重播</button>
+      <div class="dots"></div>
+    </div>
+    <p class="hint">这是把「层」和「预测出的词」接起来的完整图。原论文 6 层，图中用 2 层展示结构（第 1 层与第 N 层）；预测数字来自玩具的 1 层模型（因此 h<sup>(1)</sup> 就是 h<sup>(N)</sup>）。左右滑动切换步骤。</p>
+  </div>
+
+  <div class="mis">
+    <strong>常见误区</strong>
+    不要把图画到某一层的输出 h 就停住——必须画出「最后一层 → logits → softmax → 选出的词 → 作为下一步输入回到第 1 层」这一圈。中间层不选词；也不是「处理完一个词就算翻译完成」，而是选一个词、再处理这个新词，直到选出 &lt;EOS&gt; 或达到长度上限。
+  </div>
+  <div class="quiz">
+    <strong>自测</strong>
+    <div class="qitem">
+      <div class="qi">Q1. 「我」这个 token 走完所有层，概率最大的下一个词是「爱」。接下来发生什么？</div>
+      <button type="button" class="reveal">显示答案</button>
+      <div class="ans">选出的是词「爱」，不是 logit 本身（logit 只是它的分数）。「爱」从第 1 层重新往上走：查嵌入、加位置编码，得到 h<sup>(0)</sup>，进入第 1 层。各层只为「爱」新算 q、k、v，「我」的 k、v 从各层自己的缓存里读。走完最后一层后再选出「你」。严格来说翻译任务的第 1 步输入是 &lt;BOS&gt;，由它预测「我」（或这里的 I）。</div>
+    </div>
+    <div class="qitem">
+      <div class="qi">Q2. 第 2 层的输出会直接拿去乘 W<sub>vocab</sub> 吗？（假设一共 6 层）</div>
+      <button type="button" class="reveal">显示答案</button>
+      <div class="ans">不会。第 2 层的输出是 h<sup>(2)</sup>，只送给第 3 层当输入。只有 h<sup>(6)</sup> 才乘 W<sub>vocab</sub>。如果提前在第 2 层选词，后面 4 层就没有意义了。</div>
+    </div>
+  </div>
+  <div class="ch-nav"><a href="#ch11">← 第 11 章</a><a href="#ch13">第 13 章 →</a></div>
+</section>
+
+<!-- ========== CH 13 ========== -->
+<section class="ch" id="ch13">
+  <h2><span class="n">13</span>KV Cache：什么时候需要、怎么用</h2>
+  <p class="lead">推理时每一步只新增一个词，前面那些词的 k、v 已经算过，而且因为有因果掩码，它们不会被后面的新词改变。存起来复用，就是 KV Cache。</p>
+
+  <h3>真正需要 KV Cache 的判断标准</h3>
+  <p>下面<b>三个条件同时满足</b>才需要：</p>
+  <ol>
+    <li><b>推理阶段</b>：训练用 teacher forcing，整句一次并行算完，不需要缓存。</li>
+    <li><b>自回归逐个生成</b>：每一步只新增一个 token，前面的已经算过了。</li>
+    <li><b>因果掩码自注意力</b>：旧 token 的 K、V 不受后面新 token 影响，算一次就不会再变。</li>
+  </ol>
+  <p><b>适用范围</b>：解码器<b>每一层</b>的第 1 个子层（掩码自注意力）都需要，不只是第 1 层。第 2 层、第 3 层……各自有自己的缓存，每一步各加一行。GPT、LLaMA 这类仅解码器模型，每一层都只有这一种注意力，所以所有层都用 KV Cache。</p>
+  <p><b>不需要的地方</b>：编码器（双向注意力，整句一次算完）；BERT 这类仅编码器模型；训练阶段。</p>
+
+  <h3>每一步、每一层具体算什么</h3>
+  <p>对第 ℓ 层、第 t 个新词，输入是上一层对这个词的输出 h<sub>t</sub><sup>(ℓ−1)</sup>（第 1 层是嵌入加位置编码）：</p>
+  <div class="eq">k<sub>t</sub><sup>(ℓ)</sup> = h<sub>t</sub><sup>(ℓ−1)</sup> W<sub>K</sub><sup>(ℓ)</sup>,&emsp; v<sub>t</sub><sup>(ℓ)</sup> = h<sub>t</sub><sup>(ℓ−1)</sup> W<sub>V</sub><sup>(ℓ)</sup>,&emsp; q<sub>t</sub><sup>(ℓ)</sup> = h<sub>t</sub><sup>(ℓ−1)</sup> W<sub>Q</sub><sup>(ℓ)</sup></div>
+  <p>把新的 k<sub>t</sub><sup>(ℓ)</sup>、v<sub>t</sub><sup>(ℓ)</sup> <b>追加到第 ℓ 层自己的缓存末尾</b>。注意：这里的「输入」每层不一样，同一个词在每一层算出的 k 也不同，分别存在各层自己的缓存里。原论文解码器 6 层，每生成一个词，6 个缓存各加一行。</p>
+
+  <h4>缓存读出来用在两个算式里</h4>
+  <p>以解码器处理 you（第 4 步，位置 t=4）为例。本层缓存里已有 &lt;BOS&gt;、I、love 的 k、v，再把 you 新算的一行拼上：</p>
+  <div class="eq">K = [ k<sub>1</sub> ; k<sub>2</sub> ; k<sub>3</sub> ; k<sub>4</sub> ]&emsp;前三行从缓存读出，第 4 行是新算的</div>
+  <p>① <b>缓存的 k 用来算分数</b>：s<sub>4j</sub> = q<sub>4</sub> · k<sub>j</sub> / √d<sub>k</sub>，j=1,2,3,4。只有新词的 q 是现算的；旧词的 q 只在它自己那一步用过，<b>q 不入缓存</b>。</p>
+  <p>② softmax 把分数变成权重，这一步不用缓存。you 那一行是 [0.092, 0.050, 0.167, 0.692]。</p>
+  <p>③ <b>缓存的 v 用来做加权平均</b>：z<sub>4</sub> = a<sub>41</sub> v<sub>1</sub> + a<sub>42</sub> v<sub>2</sub> + a<sub>43</sub> v<sub>3</sub> + a<sub>44</sub> v<sub>4</sub>。v<sub>1</sub>、v<sub>2</sub>、v<sub>3</sub> 来自缓存，v<sub>4</sub> 是新算的。</p>
+  <p>④ 之后与缓存无关：残差、交叉注意力、FFN，得到 h<sub>4</sub><sup>(ℓ)</sup>，送给第 ℓ+1 层。</p>
+  <div class="eq">z<sub>t</sub> = softmax<span>(</span><span class="frac"><span class="num">q<sub>t</sub> K<sup>⊤</sup></span><span class="den">√d<sub>k</sub></span></span><span>)</span> V</div>
+  <p>写成矩阵就是论文式 (1)，只不过 Q 只有新词这一行。缓存省掉的，是每一步重新算前面那些词的 k、v。</p>
+
+  <h3>层与层之间只传 h，不传 K/V</h3>
+  <p>第 ℓ+1 层<b>从来不读</b>第 ℓ 层的 k、v，只接收 h<sup>(ℓ)</sup>。它用自己的 W<sub>K</sub><sup>(ℓ+1)</sup>、W<sub>V</sub><sup>(ℓ+1)</sup> 和自己的缓存。两个缓存互不相通。</p>
+  <div class="demo">
+    <strong>同一层里，每个词能看到谁（以任意一层 ℓ 为例）</strong>
+    <div class="tbl-wrap"><table>
+      <tr><th>步</th><th>新词</th><th>本步新算</th><th>从本层缓存读出</th><th>注意力看</th></tr>
+      <tr><td>1</td><td>&lt;BOS&gt;</td><td>q<sub>1</sub> k<sub>1</sub> v<sub>1</sub></td><td>无</td><td>&lt;BOS&gt;</td></tr>
+      <tr><td>2</td><td>I</td><td>q<sub>2</sub> k<sub>2</sub> v<sub>2</sub></td><td>k<sub>1</sub> v<sub>1</sub></td><td>&lt;BOS&gt;、I</td></tr>
+      <tr><td>3</td><td>love</td><td>q<sub>3</sub> k<sub>3</sub> v<sub>3</sub></td><td>k<sub>1</sub> v<sub>1</sub>、k<sub>2</sub> v<sub>2</sub></td><td>&lt;BOS&gt;、I、love</td></tr>
+      <tr><td>4</td><td>you</td><td>q<sub>4</sub> k<sub>4</sub> v<sub>4</sub></td><td>前三行</td><td>全部四个</td></tr>
+    </table></div>
+    这些 k、v 全都由<b>这一层的输入</b>乘以<b>这一层的权重</b>得到。第 2 层从第 1 层只拿到 h<sup>(1)</sup>，从来不直接用第 1 层的 k、v。
+  </div>
+
+  <h3>交叉注意力要不要 cache</h3>
+  <p>你之前的理解是对的：第 2 个子层（交叉注意力）从编码器拿到的只有 H，生成过程中它不变，不需要编码器的 K、V。</p>
+  <p>补充：交叉注意力的 K<sup>c</sup> = H W<sub>K</sub><sup>c(ℓ)</sup>、V<sup>c</sup> = H W<sub>V</sub><sup>c(ℓ)</sup>，用的是解码器这一层自己的权重。这两个矩阵每层只算一次，之后每一步直接复用。Hugging Face 等实现也会把它们放进缓存。但它们<b>不会随着 token 增长</b>，和自注意力那种每一步加一行的 KV Cache 性质不一样。</p>
+
+  <h3>显存占用</h3>
+  <div class="eq">约 2 × 层数 × 头数 × 每头维度 × 序列长度 × batch × 每个数的字节数</div>
+  <p>前面的 2 是 K 和 V 各一份。序列越长、batch 越大，KV Cache 就越大，这是长上下文推理主要的显存瓶颈。</p>
+  <p>以 LLaMA-2-7B 为例（32 层、32 头、每头 128 维，fp16 即 2 字节，未用 GQA）：每增加一个 token，缓存约 2×32×32×128×2 = 524,288 字节 = 0.5 MiB。4096 个 token、batch=1 时约 2 GiB；batch=8 时约 16 GiB。作为对照，模型权重约 13.5 GB。</p>
+  <p>没有缓存时，生成 n 个词要重复处理 1+2+…+n = n(n+1)/2 个位置的投影；有缓存后，投影和 FFN 的计算量降到 n。注意力本身每一步仍要和已有的全部 k 做点积，复杂度仍是 O(t)。</p>
+
+  <div class="mis">
+    <strong>常见误区</strong>
+    KV Cache 不是只有第 1 层才有，也不是只有第一个子层在「整个模型」上用一次——<b>每一层</b>的掩码自注意力都有自己的一份。交叉注意力不需要那种逐步加行的缓存。q 不用缓存。训练、编码器、BERT 都不用。层间只传 h，绝不把上一层的 K、V 交给下一层。
+  </div>
+  <div class="quiz">
+    <strong>自测</strong>
+    <div class="qitem">
+      <div class="qi">Q1. 第 2 层做掩码自注意力时，用的 K 是第 1 层缓存里的，还是第 2 层自己算的？</div>
+      <button type="button" class="reveal">显示答案</button>
+      <div class="ans">第 2 层自己算的。K 来自 k<sub>t</sub><sup>(2)</sup> = h<sub>t</sub><sup>(1)</sup> W<sub>K</sub><sup>(2)</sup>，以及第 2 层缓存里以前各步同样算好的行。第 1 层的缓存第 2 层读不到，也用不上，因为权重和输入都不同。</div>
+    </div>
+    <div class="qitem">
+      <div class="qi">Q2. 交叉注意力在第 4 步（输入已经是 &lt;BOS&gt; I love you）时，K<sup>c</sup> 有几行？</div>
+      <button type="button" class="reveal">显示答案</button>
+      <div class="ans">3 行，与第 1 步相同，对应源句「我 爱 你」。它不随目标端变长。这 3 行在第 1 步就由 H 乘以本层 W<sub>K</sub><sup>c</sup> 算好了，后面复用。</div>
+    </div>
+    <div class="qitem">
+      <div class="qi">Q3. 为什么旧词的 q 不用存？</div>
+      <button type="button" class="reveal">显示答案</button>
+      <div class="ans">每个 q 只在「轮到这个词当查询」的那一步用一次：q<sub>t</sub> 只和当前的 K 做点积，得到第 t 行注意力。下一步是新词的 q<sub>t+1</sub> 再和（更长的）K 做点积，不再需要 q<sub>t</sub>。而旧的 k、v 每一步都会被新的 q 用到，所以要存。</div>
+    </div>
+  </div>
+  <p>按你后来追问的问题（编码器为什么没有缓存、缓存按层还是按 token 变化、会不会读写冲突、原论文配置的显存）整理的专题见<a href="#ch14">第 14 章</a>。</p>
+  <div class="ch-nav"><a href="#ch12">← 第 12 章</a><a href="#ch14">第 14 章 →</a></div>
+</section>
+
+<!-- ========== CH 14 ========== -->
+<section class="ch" id="ch14">
+  <h2><span class="n">14</span>KV Cache 疑问专题：编码器为什么没有，解码器怎么增长</h2>
+  <p class="lead">这一章按你问过的问题顺序，把 KV Cache 容易混淆的地方单独整理出来。前面章节已经讲清楚的内容这里不再重复，只给出链接；这里只补<b>前面没有展开</b>的部分：编码器一侧为什么根本不存在缓存，解码器缓存在「层」和「token」两个方向上各怎么变化，读写会不会冲突，以及按原论文配置估算的显存。</p>
+
+  <div class="tip">
+    <strong>前面已经讲过的部分（不重复，点击回看）</strong>
+    <ul style="margin:4px 0 0">
+      <li>需要 KV Cache 的三个条件：推理 + 自回归逐个生成 + 因果掩码 → <a href="#ch13">第 13 章「真正需要 KV Cache 的判断标准」</a></li>
+      <li>训练用 teacher forcing，所有位置并行预测，不用缓存 → <a href="#ch12">第 12 章「训练时不是这样逐步走的」</a></li>
+      <li>缓存读出来用在哪两个算式里（q<sub>t</sub>·K<sup>⊤</sup> 算分数，权重对 V 加权平均；q 不入缓存）→ <a href="#ch13">第 13 章「缓存读出来用在两个算式里」</a></li>
+      <li>层与层之间只传 h，不传 K/V → <a href="#ch13">第 13 章「层与层之间只传 h」</a></li>
+      <li>不是一层处理一个 token；每个 token 走完所有层 → <a href="#ch8">第 8 章</a></li>
+      <li>中间层不选词，只有 h<sup>(N)</sup> → logits → softmax → 选词 → 回到第 1 层 → <a href="#ch12">第 12 章与动画 D</a></li>
+      <li>交叉注意力 K<sup>c</sup>、V<sup>c</sup> 的来源、行数等于源句、没有掩码 → <a href="#ch10">第 10 章「交叉注意力：看源句，没有掩码」</a>、<a href="#ch13">第 13 章「交叉注意力要不要 cache」</a></li>
+      <li>显存公式与 LLaMA-2-7B 的例子 → <a href="#ch13">第 13 章「显存占用」</a></li>
+    </ul>
+  </div>
+
+  <h3>14.1 编码器：K、V 单层生成、单层使用，不共享、不缓存</h3>
+  <p>编码器的产出不是预测，而是最后一层的输出矩阵 H（n<sub>src</sub>×d<sub>model</sub>）。它不乘 W<sub>vocab</sub>，也不做 softmax 选词，而是交给解码器每一层的交叉注意力。编码器内部每一层的流程是：</p>
+  <div class="eq">
+    Q = X<sup>(ℓ−1)</sup> W<sub>Q</sub><sup>(ℓ)</sup>,&ensp; K = X<sup>(ℓ−1)</sup> W<sub>K</sub><sup>(ℓ)</sup>,&ensp; V = X<sup>(ℓ−1)</sup> W<sub>V</sub><sup>(ℓ)</sup>&emsp;
+    <span class="sm">（X<sup>(0)</sup> = 嵌入 + 位置编码，X<sup>(N)</sup> = H；每头 n×64）</span>
+  </div>
+  <ul>
+    <li><b>所有 token 同时进入同一层</b>，一次矩阵运算算完。「我 爱 你」3 个 token 一起算，所以 Q、K、V 都是 3 行。</li>
+    <li><b>没有因果掩码</b>：S = QK<sup>⊤</sup>/√d<sub>k</sub> 是完整的 3×3，不遮任何位置。</li>
+    <li><b>用完就丢</b>：这一层的 K、V 只在这一层的注意力里用。下一层收到的只是本层输出 X<sup>(ℓ)</sup>（n×d<sub>model</sub>），再用<b>自己的</b> W<sub>K</sub><sup>(ℓ+1)</sup>、W<sub>V</sub><sup>(ℓ+1)</sup> 重新算。</li>
+    <li><b>唯一保留下来的是 H</b>：H 留给解码器用。编码器自注意力的 K、V 不会交给解码器（见<a href="#ch9">第 9 章自测 Q2</a>）。</li>
+  </ul>
+
+  <div class="demo">
+    <strong>「我」的 q 一开始就能看到本层全部 3 个 k（玩具编码器，已核对）</strong>
+    <div class="tbl-wrap"><table>
+      <tr><th>「我」这一行</th><th class="num">k<sub>我</sub></th><th class="num">k<sub>爱</sub>（在后面）</th><th class="num">k<sub>你</sub>（在后面）</th></tr>
+      <tr><td>分数 s = q<sub>我</sub>·k / √d<sub>k</sub></td><td class="num" id="c14-s0">1.250</td><td class="num" id="c14-s1">2.116</td><td class="num" id="c14-s2">−0.585</td></tr>
+      <tr><td>softmax 后的权重 a</td><td class="num" id="c14-a0">0.283</td><td class="num hl" id="c14-a1">0.672</td><td class="num" id="c14-a2">0.045</td></tr>
+    </table></div>
+    「我」给排在它<b>后面</b>的「爱」分了 0.672 的权重。如果编码器像解码器那样有掩码，后两格会是 0。所以「我」算注意力时用到的 k 不只是它自己的，而是同一层里「我」「爱」「你」三个的 k。（同一个矩阵 A 的「爱」一行见<a href="#ch4">第 4 章</a>。）
+  </div>
+
+  <h4>多个 token 同时用同一份 K、V，会不会冲突？</h4>
+  <p>不会。原因不是「缓存处理得好」，而是编码器里<b>根本没有缓存，也没有更新</b>：</p>
+  <ul>
+    <li>K、V 在这一层开始时一次算好，之后 3 个 q <b>只读不写</b>。多个读者读同一份不变的数据，不存在冲突。在 GPU 上，QK<sup>⊤</sup> 本来就是一次矩阵乘法，不是 3 个 token 轮流去改同一块内存。</li>
+    <li>算完这一层，这份 K、V 就不再需要。下一层是新的一份，不是在旧的上面修改。</li>
+    <li>H 被解码器反复读取，同样只读：生成过程中 H 不会变。</li>
+  </ul>
+
+  <h3>14.2 解码器缓存：按层分开存，按 token 追加增长</h3>
+  <p>你问的是「缓存是以层为单位增长，还是以 token 为单位覆盖更新」。答案是两个都不对：<b>层这个维度固定不变，token 这个维度只追加、不覆盖。</b></p>
+  <div class="two">
+    <div class="tip" style="margin:0">
+      <strong>按层分开（不增长）</strong>
+      解码器有 N 层，就有 N 份互相独立的缓存；每层里每个头再各一份。原论文 N=6、8 头，所以一共 6×8 = 48 份 K 和 48 份 V。这个数量在整个生成过程中不变。
+    </div>
+    <div class="tip" style="margin:0">
+      <strong>按 token 追加（增长）</strong>
+      每生成一步，第 ℓ 层算出新的一行 k<sub>t</sub><sup>(ℓ)</sup> = h<sub>t</sub><sup>(ℓ−1)</sup> W<sub>K</sub><sup>(ℓ)</sup>（v 同理），<b>拼到第 ℓ 层缓存的末尾</b>。每头 K<sup>(ℓ)</sup> 从 (t−1)×64 变成 t×64。
+    </div>
+  </div>
+
+  <div class="demo">
+    <strong>以第 2 层为例：「我 爱 你 → I love you」每一步缓存的形状（原论文每头 d<sub>k</sub>=64）</strong>
+    <div class="tbl-wrap"><table>
+      <tr><th>步 t</th><th>本步输入</th><th>第 2 层本步新算</th><th>第 2 层 K<sup>(2)</sup>（每头）</th><th>缓存里的行</th><th>同一步其他层</th></tr>
+      <tr><td>1</td><td>&lt;BOS&gt;</td><td>k<sub>1</sub><sup>(2)</sup> = h<sub>1</sub><sup>(1)</sup> W<sub>K</sub><sup>(2)</sup></td><td class="num">1×64</td><td>&lt;BOS&gt;</td><td>第 1、3、…、6 层也各追加 1 行</td></tr>
+      <tr><td>2</td><td>I</td><td>k<sub>2</sub><sup>(2)</sup> = h<sub>2</sub><sup>(1)</sup> W<sub>K</sub><sup>(2)</sup></td><td class="num">2×64</td><td>&lt;BOS&gt;、<b class="hl">I</b></td><td>各层再各追加 1 行</td></tr>
+      <tr><td>3</td><td>love</td><td>k<sub>3</sub><sup>(2)</sup> = h<sub>3</sub><sup>(1)</sup> W<sub>K</sub><sup>(2)</sup></td><td class="num">3×64</td><td>&lt;BOS&gt;、I、<b class="hl">love</b></td><td>各层再各追加 1 行</td></tr>
+    </table></div>
+    V<sup>(2)</sup> 的形状变化与 K<sup>(2)</sup> 完全相同。8 个头合起来看，就是 1×512 → 2×512 → 3×512。第 4 步输入 you 时会追加第 4 行，它预测出 &lt;EOS&gt; 后生成结束。
+  </div>
+
+  <h4>为什么旧的行永远不用改</h4>
+  <p>k<sub>j</sub><sup>(ℓ)</sup> 只由 h<sub>j</sub><sup>(ℓ−1)</sup> 决定。因为每一层都有因果掩码，h<sub>j</sub><sup>(ℓ−1)</sup> 只依赖位置 1…j 的 token，后来生成的词改变不了它。所以 &lt;BOS&gt; 在第 2 层的那一行 k，在第 1 步写进去之后，到第 4 步都和第一次算出来的一模一样。<b>没有任何理由去覆盖它。</b></p>
+  <p class="muted">反过来想：如果没有因果掩码（像编码器那样双向），新来的词会改变旧词的表示，旧 k 就必须重算，缓存就失去意义了。这就是三个条件里「因果掩码」这一条的作用。</p>
+
+  <h4>解码器缓存会不会读写冲突</h4>
+  <p>也不会。每一层的缓存只有<b>一个写入者</b>，就是这一层自己。每一步它只做一件事：在末尾<b>追加一行</b>，旧行不动。写完之后，这一步的 q<sub>t</sub> 再去读全部行（包括刚追加的自己那一行）。第 ℓ 层的缓存也不会被别的层写：第 ℓ+1 层只接收 h<sub>t</sub><sup>(ℓ)</sup>，用的是自己那一份缓存。</p>
+
+  <h3>14.3 那为什么每个 token 都要走完所有层？</h3>
+  <p>只有最后一层、最新位置的 h<sub>t</sub><sup>(N)</sup> 才去选词，但中间层的计算不是白算的。<b>每一层对这个 token 做了两件事</b>：</p>
+  <ol>
+    <li><b>往上传</b>：输出 h<sub>t</sub><sup>(ℓ)</sup> 作为第 ℓ+1 层的输入，表示一层层变丰富。丰富来自两个来源：掩码自注意力看<b>已生成的目标词</b>，交叉注意力看<b>源句 H</b>，最后由 FFN 加工（<a href="#ch11">第 11 章</a>）。</li>
+    <li><b>往后留</b>：在第 ℓ 层留下 k<sub>t</sub><sup>(ℓ)</sup>、v<sub>t</sub><sup>(ℓ)</sup>，以后每一步的新 token 在这一层做注意力时都会读到它。</li>
+  </ol>
+  <p>走到最后一层之后，才是完整的那一圈：h<sub>t</sub><sup>(N)</sup> W<sub>vocab</sub> → logits → softmax → 选出 token<sub>t+1</sub> → 作为下一步输入回到第 1 层。下面的动画 E 把这一圈和各层缓存的增长画在一起。</p>
+
+  <div class="anim" id="anim-kv">
+    <div class="anim-hd"><h4>动画 E：各层缓存逐步追加 + 完整循环</h4></div>
+    <canvas width="1100" height="650" aria-label="KV cache 逐步追加动画"></canvas>
+    <div class="bar"><div></div></div>
+    <div class="anim-cap"></div>
+    <div class="anim-ctrl">
+      <button type="button" data-act="prev">◀ 上一步</button>
+      <button type="button" data-act="play" class="primary">▶ 播放</button>
+      <button type="button" data-act="next">下一步 ▶</button>
+      <button type="button" data-act="replay">↺ 重播</button>
+      <div class="dots"></div>
+    </div>
+    <p class="hint">图中用 2 层解码器展示结构（第 1 层与第 N 层，N=2），每层画一份缓存（实际每层每个头各一份）。左边是各层自己的自注意力缓存，上方是交叉注意力的 K<sup>c</sup>、V<sup>c</sup>，右边是 logits。预测概率来自玩具的 1 层模型，与第 12 章相同。左右滑动切换步骤。</p>
+  </div>
+
+  <h3>14.4 交叉注意力的 K<sup>c</sup>、V<sup>c</sup>：只算一次，不增长</h3>
+  <p>来源和形状已在<a href="#ch10">第 10 章</a>和<a href="#ch13">第 13 章</a>讲过，这里只强调它和自注意力缓存的区别：</p>
+  <div class="eq">K<sup>c(ℓ)</sup> = H W<sub>K</sub><sup>c(ℓ)</sup>,&emsp; V<sup>c(ℓ)</sup> = H W<sub>V</sub><sup>c(ℓ)</sup>&emsp;<span class="sm">（每层用自己的权重，在生成第 1 步之前或第 1 步时各算一次）</span></div>
+  <p>行数永远等于源句长度（这里是 3），不管生成到第几步都不加行，也没有掩码。实现上可以把它们算好后存起来复用（Hugging Face 也把它们放在 cache 对象里），但这是「一次算好、只读复用」，不是「每一步追加一行」的 KV Cache。</p>
+
+  <h3>14.5 三种注意力对照表</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th></th><th>编码器自注意力</th><th>解码器掩码自注意力</th><th>解码器交叉注意力</th></tr>
+    <tr><td>因果掩码</td><td>无（双向）</td><td><b>有</b>（只看自己和前面）</td><td>无</td></tr>
+    <tr><td>Q 来自</td><td>X<sup>(ℓ−1)</sup> W<sub>Q</sub><sup>(ℓ)</sup></td><td>h<sub>t</sub><sup>(ℓ−1)</sup> W<sub>Q</sub><sup>(ℓ)</sup></td><td>u<sub>t</sub> W<sub>Q</sub><sup>c(ℓ)</sup></td></tr>
+    <tr><td>K、V 来自</td><td>同一层输入 X<sup>(ℓ−1)</sup> × 本层 W<sub>K</sub>、W<sub>V</sub></td><td>本层各位置的 h<sub>j</sub><sup>(ℓ−1)</sup> × 本层 W<sub>K</sub><sup>(ℓ)</sup>、W<sub>V</sub><sup>(ℓ)</sup>（j ≤ t）</td><td>编码器输出 H × 本层 W<sub>K</sub><sup>c(ℓ)</sup>、W<sub>V</sub><sup>c(ℓ)</sup></td></tr>
+    <tr><td>分数矩阵形状（玩具）</td><td>3×3（n<sub>src</sub>×n<sub>src</sub>）</td><td>推理第 t 步：1×t；训练：4×4 下三角</td><td>推理每步 1×3；训练 4×3</td></tr>
+    <tr><td>推理时 K、V 会不会变长</td><td>不涉及（整句一次算完）</td><td><b>每步每层加 1 行</b></td><td>不变，始终 n<sub>src</sub> 行</td></tr>
+    <tr><td>是否缓存</td><td>否，用完即丢</td><td><b>是：真正的 KV Cache</b>，只追加</td><td>可以存起来复用，但只算一次、不增长</td></tr>
+    <tr><td>多个 q 同时读</td><td>只读，无冲突</td><td>每层单写入者，只追加，无冲突</td><td>只读，无冲突</td></tr>
+  </table></div>
+
+  <h3>14.6 显存估算：用原论文 base 配置算一遍</h3>
+  <p>公式见<a href="#ch13">第 13 章</a>：约 2 × 层数 × 头数 × 每头维度 × 序列长度 × batch × 每个数的字节数。第 13 章举的是 LLaMA-2-7B，这里换成原论文 base 模型的解码器（论文 5.1 节 / 表 3：6 层、8 头、d<sub>k</sub>=64），假设用 fp16（2 字节）、batch=1：</p>
+  <div class="eq">每个 token：2 × 6 × 8 × 64 × 2 B = <b>12,288 B = 12 KiB</b></div>
+  <div class="eq">生成 1000 个 token：12,288 × 1000 = <b>12,288,000 B ≈ 11.7 MiB</b>（≈ 12.3 MB）</div>
+  <ul>
+    <li><b>与生成长度成正比</b>：生成 2000 个 token 就是 24,576,000 B ≈ 23.4 MiB，正好翻倍。</li>
+    <li><b>与 batch 成正比</b>：1000 个 token、batch=32 时约 375 MiB。</li>
+    <li>交叉注意力的 K<sup>c</sup>、V<sup>c</sup> 如果也存起来，大小按<b>源句长度</b>算、而且不随生成增长。例如源句 30 个 token：2 × 6 × 8 × 64 × 30 × 2 B = 368,640 B ≈ 0.35 MiB，整个生成过程中都是这么大。</li>
+  </ul>
+  <p class="muted" id="c14-mem">（页面加载时会用 JavaScript 重算以上数字。）</p>
+
+  <div class="mis">
+    <strong>常见误区</strong>
+    <ul style="margin:4px 0 0">
+      <li><b>「编码器也有 KV Cache」</b>——没有。编码器整句一次并行算完，没有掩码，每层的 K、V 用完即丢。留下来的只有 H。</li>
+      <li><b>「编码器里『我』只能看到自己的 k」</b>——那是解码器第 1 步 &lt;BOS&gt; 的情况。编码器里「我」能看到本层「我」「爱」「你」全部 3 个 k。</li>
+      <li><b>「缓存按 token 覆盖更新」</b>——旧行从不被改，只在末尾追加。因果掩码保证旧 token 的 k、v 不受新 token 影响。</li>
+      <li><b>「缓存以层为单位增长」</b>——层数固定，增长的是每层缓存的行数（=已处理的 token 数）。</li>
+      <li><b>「一层处理一个 token」「层间传 k/v」</b>——每个 token 走完所有层；层间只传 h，每层用自己的权重和自己的缓存（<a href="#ch8">第 8 章</a>、<a href="#ch13">第 13 章</a>）。</li>
+      <li><b>「交叉注意力的 K<sup>c</sup>、V<sup>c</sup> 也会一步步变长」</b>——不会，它们由不变的 H 算出，行数始终等于源句长度。</li>
+    </ul>
+  </div>
+  <div class="quiz">
+    <strong>自测</strong>
+    <div class="qitem">
+      <div class="qi">Q1. 编码器第 1 层算「我」的注意力时，用到的 k 有几个？分别从哪里来？</div>
+      <button type="button" class="reveal">显示答案</button>
+      <div class="ans">3 个：k<sub>我</sub>、k<sub>爱</sub>、k<sub>你</sub>，全部是这一层用 X<sup>(0)</sup> 乘本层 W<sub>K</sub><sup>(1)</sup> 一次算出来的。编码器没有掩码，「我」可以看后面的词：玩具里权重是 我 0.283、爱 0.672、你 0.045。</div>
+    </div>
+    <div class="qitem">
+      <div class="qi">Q2. 编码器第 3 层的 K，是从第 2 层传过来的吗？</div>
+      <button type="button" class="reveal">显示答案</button>
+      <div class="ans">不是。第 2 层只把输出 X<sup>(2)</sup>（n×d<sub>model</sub>）交给第 3 层，第 3 层用自己的权重算 K = X<sup>(2)</sup> W<sub>K</sub><sup>(3)</sup>。第 2 层的 K、V 在第 2 层用完就丢了。</div>
+    </div>
+    <div class="qitem">
+      <div class="qi">Q3. 原论文 6 层、8 头的解码器，处理完第 3 步（输入 love）之后，自注意力缓存一共有几份？每份多大？</div>
+      <button type="button" class="reveal">显示答案</button>
+      <div class="ans">K 有 6×8 = 48 份，V 也有 48 份，每份 3×64（对应 &lt;BOS&gt;、I、love）。份数由层数和头数决定，不会变；每份的行数随步数增加。</div>
+    </div>
+    <div class="qitem">
+      <div class="qi">Q4. 第 3 步时，第 2 层缓存里 &lt;BOS&gt; 那一行 k 会不会因为新来了 love 而被重新计算或覆盖？</div>
+      <button type="button" class="reveal">显示答案</button>
+      <div class="ans">不会。k<sub>1</sub><sup>(2)</sup> = h<sub>1</sub><sup>(1)</sup> W<sub>K</sub><sup>(2)</sup>，而 h<sub>1</sub><sup>(1)</sup> 在因果掩码下只依赖 &lt;BOS&gt; 本身。love 只会追加第 3 行 k<sub>3</sub><sup>(2)</sup>，然后 q<sub>3</sub> 读全部 3 行。</div>
+    </div>
+    <div class="qitem">
+      <div class="qi">Q5. 编码器里 3 个 q 同时读同一份 K、V，解码器里每一步都往缓存里写，两边会不会出现读写冲突？</div>
+      <button type="button" class="reveal">显示答案</button>
+      <div class="ans">都不会。编码器的 K、V 一次算好后只读，没有任何写入。解码器每层缓存只有本层这一个写入者，每步只追加一行、旧行不改，写完再由本步的 q 读。层与层之间也不共享缓存。</div>
+    </div>
+    <div class="qitem">
+      <div class="qi">Q6. 用原论文 base 解码器、fp16、batch=1：生成长度从 1000 变成 2000，自注意力 KV Cache 和交叉注意力的 K<sup>c</sup>/V<sup>c</sup> 各变成多少？</div>
+      <button type="button" class="reveal">显示答案</button>
+      <div class="ans">自注意力 KV Cache 从 12,288,000 B（≈11.7 MiB）翻倍到 24,576,000 B（≈23.4 MiB），因为它和生成长度成正比。K<sup>c</sup>/V<sup>c</sup> 不变，它只取决于源句长度。</div>
+    </div>
+  </div>
+  <div class="ch-nav"><a href="#ch13">← 第 13 章</a><a href="#chA">附录 →</a></div>
+</section>
+
+<!-- ========== APPENDIX ========== -->
+<section class="ch" id="chA">
+  <h2><span class="n">附录</span>符号表、简化说明与参考文献</h2>
+  <h3>符号表</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>符号</th><th>含义</th></tr>
+    <tr><td>d<sub>model</sub></td><td>每个 token 向量的宽度。论文 512，玩具 4</td></tr>
+    <tr><td>d<sub>k</sub>、d<sub>v</sub>、d<sub>ff</sub></td><td>每个头的键/值维度（论文 64）；FFN 中间宽度（论文 2048）</td></tr>
+    <tr><td>h、N</td><td>头数（论文 8）；层数（论文编码器、解码器各 6）</td></tr>
+    <tr><td>X、Y、H</td><td>编码器输入；解码器输入；编码器输出（一次性算出）</td></tr>
+    <tr><td>h<sub>t</sub><sup>(ℓ)</sup></td><td>第 ℓ 层在位置 t 的输出；h<sub>t</sub><sup>(0)</sup> 是嵌入加位置编码</td></tr>
+    <tr><td>Q、K、V、S、A、Z</td><td>查询、键、值、分数、softmax 权重、加权平均结果</td></tr>
+    <tr><td>u、c、m</td><td>自注意力残差后；交叉注意力输出；交叉注意力残差后</td></tr>
+    <tr><td>W<sub>Q</sub><sup>(ℓ)</sup>、W<sub>Q</sub><sup>c(ℓ)</sup></td><td>第 ℓ 层自注意力 / 交叉注意力的查询权重，两套不同</td></tr>
+    <tr><td>W<sub>vocab</sub></td><td>最后一层到词表的输出矩阵，论文 3.4 节与嵌入共享</td></tr>
+  </table></div>
+
+  <h3>本文的简化（请记住边界）</h3>
+  <ul>
+    <li>玩具：d<sub>model</sub>=4，单头，编码器和解码器各 1 层，d<sub>ff</sub>=16。若干权重取成单位矩阵。LayerNorm 的 γ=1、β=0。</li>
+    <li>动画 D 用 2 层展示「每层自己的 cache、层间只传 h、只有最后一层出 logits」；预测数字来自玩具的 1 层模型，已注明。</li>
+    <li>动画 B 的多头拼接用原论文 8×64 示意，玩具本身是单头。</li>
+    <li>原论文是 Post-LN 和正弦 PE；现代 LLM 常用 Pre-LN / RMSNorm、SwiGLU、RoPE。</li>
+    <li>显示数字四舍五入到 2～3 位，计算用的是完整精度。</li>
+    <li>参数量按「注意力带偏置」的常见实现计算；论文注意力公式未写偏置。全模型 63.1M 对论文表 3 的 65M，差额来自未写全的细节。</li>
+  </ul>
+
+  <h3>参考文献</h3>
+  <ol>
+    <li>Vaswani et al., <b>Attention Is All You Need</b>, 2017. arXiv:1706.03762。架构、式 (1)、√d<sub>k</sub>、多头、正弦 PE、Post-LN、共享嵌入（3.4 节）、base 配置（5.1 节）、Adam（5.3 节）、表 3 的 65M。</li>
+    <li>Geva et al., <b>Transformer Feed-Forward Layers Are Key-Value Memories</b>, 2021. arXiv:2012.14913。</li>
+    <li>Devlin et al., <b>BERT</b>, 2018. arXiv:1810.04805。</li>
+    <li>Touvron et al., <b>Llama 2</b>, 2023. arXiv:2307.09288。7B：32 层、32 头、d<sub>model</sub>=4096。</li>
+    <li>Su et al., <b>RoFormer</b>（RoPE）, 2021. arXiv:2104.09864。</li>
+    <li>Xiong et al., <b>On Layer Normalization in the Transformer Architecture</b>（Pre-LN）, 2020. arXiv:2002.04745。</li>
+    <li>Radford et al., GPT-1 (2018)、GPT-2 (2019)；Brown et al., GPT-3, 2020. arXiv:2005.14165。</li>
+  </ol>
+  <div class="ch-nav"><a href="#ch14">← 第 14 章</a><a href="#ch0">回到开头</a></div>
+</section>
+
+<footer class="site">
+  这份指南把你问过的要点按理解顺序收在一起：d<sub>model</sub>、负数、行和列、Concat 沿列、层与头、不是一层一个 token、自注意力之后还没有预测、完整的自回归循环、以及 KV Cache 的适用范围、按层分开按 token 追加的结构和编码器为什么没有缓存。
+  数字与 <code>/workspace/encdec-animation/_build/compute.py</code> 的 numpy 计算结果一致。公式对照 Vaswani et al., 2017。页面完全离线，无外部脚本。
+</footer>
+</main>
+
+<script>
+"use strict";
+/* ===== verified toy data (numpy, rounded to 6) ===== */
+const D = {"vocab":["<BOS>","<EOS>","I","love","you","我","爱","你"],"Emb":{"<BOS>":[0,-1,0,0],"<EOS>":[0,0,0,0],"I":[1,0,0,-1],"love":[0,1,-1,0],"you":[-1,0,0,1],"我":[1,0,-1,0],"爱":[0,1,0,-1],"你":[-1,0,1,0]},"src":["我","爱","你"],"tin":["<BOS>","I","love","you"],"tout":["I","love","you","<EOS>"],"X":[[2.0,1.0,-2.0,1.0],[0.841471,2.540302,0.01,-1.00005],[-1.090703,-0.416147,2.019999,0.9998]],"PE":[[0.0,1.0,0.0,1.0],[0.841471,0.540302,0.01,0.99995],[0.909297,-0.416147,0.019999,0.9998]],"Em_s":[[1.0,0.0,-1.0,0.0],[0.0,1.0,0.0,-1.0],[-1.0,0.0,1.0,0.0]],"Qe":[[2.0,1.0,-2.0,1.0],[0.841471,2.540302,0.01,-1.00005],[-1.090703,-0.416147,2.019999,0.9998]],"Ke":[[0.5,1.0,-0.5,-0.5],[1.270151,1.195862,1.275151,3.045327],[-0.208073,0.756475,0.801926,0.093952]],"Ve":[[2.0,1.0,-2.0,1.0],[0.841471,2.540302,0.01,-1.00005],[-1.090703,-0.416147,2.019999,0.9998]],"Se":[[1.25,2.115594,-0.584786],[1.728031,0.536959,0.830324],[-1.235699,1.868755,0.812982]],"Ae":[[0.2828,0.672051,0.045148],[0.584318,0.177571,0.238111],[0.032201,0.717992,0.249806]],"Ze":[[1.081869,1.971226,-0.46768,-0.344146],[1.058348,0.936313,-0.685875,0.644801],[0.396108,1.752163,0.447386,-0.436071]],"H":[[1.497385,-0.673768,-1.106308,0.282691],[-0.396299,1.664766,-0.999327,-0.26914],[-1.204394,-0.610643,1.421993,0.393043]],"Y":[[0.0,-1.0,0.0,1.0],[2.841471,0.540302,0.01,-1.00005],[0.909297,1.583853,-1.980001,0.9998],[-1.85888,-0.989992,0.029996,2.99955]],"Qm":[[-1.0,0.0,1.0,0.0],[0.540302,2.841471,-1.00005,0.01],[1.583853,0.909297,0.9998,-1.980001],[-0.989992,-1.85888,2.99955,0.029996]],"Km":[[1.0,0.5,1.0,1.0],[-0.770176,1.150584,0.425685,-0.770176],[-0.292027,-0.337278,0.464448,-0.292027],[1.994771,-0.434444,2.085108,1.994771]],"Vm":[[0.0,-1.0,0.0,1.0],[2.841471,0.540302,0.01,-1.00005],[0.909297,1.583853,-1.980001,0.9998],[-1.85888,-0.989992,0.029996,2.99955]],"Sm":[[0.0,0.597931,0.378237,0.045168],[0.485494,1.209908,-0.79177,-1.110972],[0.52915,0.888464,0.136678,0.449714],[0.555057,-0.061283,1.150219,2.573495]],"Am":[[1.0,0.0,0.0,0.0],[0.326422,0.673578,0.0,0.0],[0.321778,0.460898,0.217324,0.0],[0.091913,0.049626,0.166669,0.691792]],"Zm":[[0.0,-1.0,0.0,1.0],[1.913953,0.037514,0.006736,-0.34719],[1.50724,0.271455,-0.425693,0.078138],[-0.993397,-0.48599,-0.308758,2.283986]],"y1":[[0.0,-1.41421,0.0,1.41421],[1.648234,-0.185628,-0.431928,-1.030678],[0.896218,0.596915,-1.675477,0.182344],[-0.977792,-0.532394,-0.144947,1.655133]],"Qc":[[0.0,-1.41421,0.0,1.41421],[1.648234,-0.185628,-0.431928,-1.030678],[0.896218,0.596915,-1.675477,0.182344],[-0.977792,-0.532394,-0.144947,1.655133]],"Kc":[[0.955956,-2.311996,0.475009,1.217915],[1.651115,-1.389386,-0.446228,-0.647884],[0.338257,1.062658,-2.952012,1.856418]],"Vc":[[1.497385,-0.673768,-1.106308,0.282691],[-0.396299,1.664766,-0.999327,-0.26914],[-1.204394,-0.610643,1.421993,0.393043]],"Sc":[[2.496018,0.524319,0.561271],[0.272181,1.919916,-0.139023],[-0.548554,0.639961,3.111002],[1.121563,-0.941201,1.302003]],"Ac":[[0.77901,0.108454,0.112536],[0.145814,0.757533,0.096653],[0.023188,0.076107,0.900706],[0.430136,0.054671,0.515193]],"Zc":[[0.987959,-0.413041,-0.81018,0.235261],[-0.198278,1.10385,-0.780899,-0.124673],[-1.080244,-0.438932,1.179088,0.340088],[0.001918,-0.513396,0.202103,0.309374]],"y2":[[0.712437,-1.317668,-0.584237,1.189467],[1.209207,0.765762,-1.011451,-0.963518],[-0.484026,0.415528,-1.305608,1.374106],[-0.802937,-0.860462,0.047027,1.616372]],"hN":[[1.448815,-1.351191,-0.236448,0.138824],[1.12348,0.839309,-0.75001,-1.212779],[-0.874128,1.182211,-1.100296,0.792213],[-1.082681,0.433568,1.426624,-0.777512]],"L":[[0.0,-1.893498,2.869419,-0.737396,-1.700328,-1.157369,-2.745008,-2.842631],[0.0,-0.054322,-0.322219,5.183006,-0.185199,-1.063255,-0.973956,-2.936745],[0.0,-1.414488,-1.660233,-0.13509,3.511785,-1.886916,-1.805001,-2.113084],[0.0,3.675572,-1.905004,0.409382,-1.229228,-3.254652,-1.39446,-0.745348]],"P":[[0.050314,0.007575,0.886876,0.024068,0.009189,0.015814,0.003233,0.002932],[0.00548,0.00519,0.00397,0.976555,0.004553,0.001892,0.002069,0.000291],[0.027585,0.006705,0.005244,0.024099,0.924316,0.00418,0.004537,0.003334],[0.023159,0.914118,0.003447,0.034875,0.006774,0.000894,0.005743,0.010991]],"loss":0.078068,"loss_each":[0.12005,0.023724,0.078701,0.089796],"Wke":[[0.0,0.5,0.0,0.0],[0.5,0.5,0.5,1.0],[0.0,0.5,0.5,0.5],[0.0,0.5,0.0,-0.5]],"Wkd":[[0.0,0.5,0.5,0.0],[-0.5,-0.5,0.0,-0.5],[0.0,0.0,0.5,0.0],[0.5,0.0,1.0,0.5]],"Wqd":[[0.0,1.0,0.0,0.0],[1.0,0.0,0.0,0.0],[0.0,0.0,0.0,1.0],[0.0,0.0,1.0,0.0]],"Wkc":[[-1.5,0.5,2.5,-1.5],[0.0,0.0,0.5,-1.0],[-2.0,2.0,1.5,-1.5],[3.5,-3.0,-4.5,4.0]],"params":{"att":1050624,"ff":2099712,"ln":1024,"encL":3152384,"decL":4204032,"enc6":18914304,"dec6":25224192,"layers":44138496,"emb":18944000,"total":63082496,"toy":{"att":80,"ff":148,"ln":8,"encL":244,"decL":332,"emb":32,"wout":32}}};
+
+/* ===== UI: quiz, sidebar, menu, chapter nav ===== */
+function revealAns(btn){
+  const a=btn.parentElement.querySelector('.ans');
+  const on=a.classList.toggle('on');
+  btn.textContent=on?'隐藏答案':'显示答案';
+}
+document.querySelectorAll('button.reveal').forEach(b=>b.addEventListener('click',()=>revealAns(b)));
+
+const chIds=[...document.querySelectorAll('section.ch')].map(s=>s.id);
+function currentCh(){
+  const y=80;
+  let id=chIds[0];
+  for(const cid of chIds){
+    const r=document.getElementById(cid).getBoundingClientRect();
+    if(r.top<=y) id=cid;
+  }
+  return id;
+}
+function updateToc(){
+  const id=currentCh();
+  document.querySelectorAll('#toc a').forEach(a=>a.classList.toggle('on', a.getAttribute('href')==='#'+id));
+  const i=chIds.indexOf(id);
+  const prev=document.getElementById('botPrev');
+  const next=document.getElementById('botNext');
+  if(prev){
+    if(i>0){prev.href='#'+chIds[i-1];prev.style.visibility='visible';}
+    else prev.style.visibility='hidden';
+  }
+  if(next){
+    if(i<chIds.length-1){next.href='#'+chIds[i+1];next.style.visibility='visible';}
+    else next.style.visibility='hidden';
+  }
+}
+document.addEventListener('scroll',updateToc,{passive:true});
+updateToc();
+
+const sidebar=document.getElementById('sidebar');
+const dim=document.getElementById('dim');
+function openMenu(on){
+  sidebar.classList.toggle('open',on);
+  dim.classList.toggle('on',on);
+}
+document.getElementById('menuBtn').addEventListener('click',()=>openMenu(!sidebar.classList.contains('open')));
+document.getElementById('botMenu').addEventListener('click',()=>openMenu(true));
+dim.addEventListener('click',()=>openMenu(false));
+document.querySelectorAll('#toc a').forEach(a=>a.addEventListener('click',()=>openMenu(false)));
+
+/* ===== JS self-check of key numbers ===== */
+function softmaxRow(x){
+  const m=Math.max(...x), e=x.map(v=>Math.exp(v-m)), s=e.reduce((a,b)=>a+b,0);
+  return e.map(v=>v/s);
+}
+function close(a,b,eps){
+  if(a.length!==undefined){
+    if(a.length!==b.length) return false;
+    return a.every((v,i)=>close(v,b[i],eps));
+  }
+  return Math.abs(a-b)<eps;
+}
+(function verify(){
+  const eps=2e-3;
+  const okA=close(softmaxRow(D.Se[1]), D.Ae[1], eps);
+  const okC=close(softmaxRow(D.Sc[2]), D.Ac[2], eps);
+  const V=D.Ve, A=D.Ae[1];
+  const z2=A[0]*V[0][2]+A[1]*V[1][2]+A[2]*V[2][2];
+  const okZ=Math.abs(z2-D.Ze[1][2])<eps;
+  const picks=D.P.map(r=>r.indexOf(Math.max(...r)));
+  const okP=picks[0]===2&&picks[1]===3&&picks[2]===4&&picks[3]===1;
+  const ok=okA&&okC&&okZ&&okP;
+  const el=document.createElement('p');
+  el.style.cssText='font-size:13px;margin:8px 0 0';
+  el.innerHTML=ok
+    ? '<span style="color:#66bb6a">✓ 页面加载时已用 JavaScript 独立重算：编码器「爱」行 softmax、Z 的第 3 维、交叉注意力 love 行、以及贪心选词，均与嵌入的 numpy 结果一致。</span>'
+    : '<span style="color:#ef5350">数字核对未通过，请检查。</span>';
+  document.querySelector('header.hero').appendChild(el);
+  if(!ok) console.error('verify fail',{okA,okC,okZ,okP,z2,Ae:D.Ae[1],Ac:D.Ac[2]});
+})();
+
+/* ===== canvas helpers ===== */
+const FONT='"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif';
+const COL={q:'#ff8a65',k:'#4fc3f7',v:'#81c784',y:'#ffd54f',p:'#ce93d8',g:'#8b97b0',w:'#e6ebf5',r:'#ef5350',bg:'#101826',box:'#1e2840',ok:'#66bb6a',ln:'#3a4870',acc:'#4fc3f7'};
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const lerp=(a,b,t)=>a+(b-a)*t;
+function T(c,s,x,y,o={}){
+  if((o.a??1)<=0)return;
+  c.save();c.globalAlpha=clamp(o.a??1);c.fillStyle=o.c||COL.w;
+  c.font=(o.b?'bold ':'')+(o.s||16)+'px '+(o.mono?'Menlo,Consolas,monospace':FONT);
+  c.textAlign=o.al||'left';c.textBaseline=o.bl||'middle';c.fillText(s,x,y);c.restore();
+}
+function RR(c,x,y,w,h,o={}){
+  if((o.a??1)<=0)return;
+  c.save();c.globalAlpha=clamp(o.a??1);
+  const r=o.r??8;
+  c.beginPath();
+  if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);
+  if(o.f!==null&&o.f!==undefined){c.fillStyle=o.f||COL.box;c.fill();}
+  if(o.st){c.strokeStyle=o.st;c.lineWidth=o.lw||1.5;c.stroke();}
+  c.restore();
+  if(o.t!==undefined)T(c,o.t,x+w/2,y+h/2,{al:'center',s:o.ts||14,c:o.tc||COL.w,a:o.a??1,b:o.tb,mono:o.mono});
+}
+function Arr(c,x1,y1,x2,y2,o={}){
+  const t=o.t??1;if(t<=0||(o.a??1)<=0)return;
+  const ex=lerp(x1,x2,t),ey=lerp(y1,y2,t);
+  c.save();c.globalAlpha=clamp(o.a??1);c.strokeStyle=o.c||COL.g;c.fillStyle=o.c||COL.g;
+  c.lineWidth=o.w||2;if(o.dash)c.setLineDash(o.dash);
+  c.beginPath();c.moveTo(x1,y1);c.lineTo(ex,ey);c.stroke();c.setLineDash([]);
+  if(o.head!==false){
+    const an=Math.atan2(y2-y1,x2-x1),L=o.L||8;
+    c.beginPath();c.moveTo(ex,ey);
+    c.lineTo(ex-L*Math.cos(an-.4),ey-L*Math.sin(an-.4));
+    c.lineTo(ex-L*Math.cos(an+.4),ey-L*Math.sin(an+.4));
+    c.closePath();c.fill();
+  }
+  c.restore();
+}
+function heat(v,lo=-2,hi=2){
+  const t=clamp((v-lo)/(hi-lo));
+  const r=Math.round(lerp(50,240,t)),g=Math.round(lerp(90,200,1-Math.abs(t-.5)*2)),b=Math.round(lerp(210,70,t));
+  return `rgb(${r},${g},${b})`;
+}
+function fmt(v,n=2){
+  if(typeof v!=='number')return String(v);
+  if(!isFinite(v))return '−∞';
+  const s=v.toFixed(n);
+  return s.replace(/^-/,'−');
+}
+function Mat(c,x,y,data,cw,ch,o={}){
+  const a=o.a??1;if(a<=0)return;
+  data.forEach((row,i)=>row.forEach((v,j)=>{
+    const f=o.fill?o.fill(v,i,j):(typeof v==='number'?heat(v,o.lo??-2,o.hi??2):COL.box);
+    const ca=a*(o.cellA?o.cellA(i,j):1);
+    RR(c,x+j*cw,y+i*ch,cw-2,ch-2,{f,r:3,a:ca,st:o.hl&&o.hl(i,j)?(o.hlc||COL.y):null,lw:o.hl&&o.hl(i,j)?2:0});
+    if(o.fmt!==false)T(c,o.fmt?o.fmt(v,i,j):fmt(v,o.n??2),x+j*cw+cw/2-1,y+i*ch+ch/2,{al:'center',s:o.s||13,a:ca,c:o.tc||'#fff',mono:true});
+  }));
+  if(o.rl)o.rl.forEach((l,i)=>T(c,l,x-6,y+i*ch+ch/2,{al:'right',s:o.rs||13,a,c:o.rlc||COL.g}));
+  if(o.cl)o.cl.forEach((l,j)=>T(c,l,x+j*cw+cw/2,y-11,{al:'center',s:o.cs||13,a,c:o.clc||COL.g}));
+  if(o.title)T(c,o.title,x+(data[0].length*cw)/2,y-28,{al:'center',s:15,a,c:o.tc0||COL.acc||COL.w,b:true});
+}
+function setupHiDPI(cv,W,H){
+  const r=Math.max(1,Math.min(2.5,window.devicePixelRatio||1));
+  cv.width=W*r;cv.height=H*r;
+  const ctx=cv.getContext('2d');
+  ctx.setTransform(r,0,0,r,0,0);
+  return ctx;
+}
+
+/* ===== generic player ===== */
+function mountPlayer(root, frames, W, H){
+  const cv=root.querySelector('canvas');
+  const cap=root.querySelector('.anim-cap');
+  const bar=root.querySelector('.bar>div');
+  const dots=root.querySelector('.dots');
+  const ctx=setupHiDPI(cv,W,H);
+  let i=0, playing=false, raf=0, t0=0, phase=1;
+  dots.innerHTML='';
+  frames.forEach((_,k)=>{
+    const d=document.createElement('button');
+    d.type='button';d.className='dot'+(k===0?' on':'');d.setAttribute('aria-label','第'+(k+1)+'步');
+    d.addEventListener('click',()=>{go(k);});
+    dots.appendChild(d);
+  });
+  function draw(p){
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle=COL.bg;ctx.fillRect(0,0,W,H);
+    frames[i].draw(ctx,W,H,p);
+    cap.innerHTML=frames[i].caption;
+    bar.style.width=((i+p)/frames.length*100)+'%';
+    [...dots.children].forEach((d,k)=>{d.classList.toggle('on',k===i);d.classList.toggle('done',k<i);});
+  }
+  function go(n, auto){
+    i=Math.max(0,Math.min(frames.length-1,n));
+    phase=1;t0=performance.now();
+    draw(1);
+    if(playing&&auto!==false){phase=0;t0=performance.now();loop();}
+  }
+  function loop(){
+    if(!playing)return;
+    const dur=frames[i].dur||2200;
+    const elapsed=performance.now()-t0;
+    phase=clamp(elapsed/dur);
+    draw(ease(phase));
+    if(phase>=1){
+      if(i<frames.length-1){i++;t0=performance.now();phase=0;raf=requestAnimationFrame(loop);}
+      else{playing=false;syncPlay();}
+    }else raf=requestAnimationFrame(loop);
+  }
+  function syncPlay(){
+    const b=root.querySelector('[data-act=play]');
+    if(b)b.textContent=playing?'⏸ 暂停':'▶ 播放';
+  }
+  root.querySelector('[data-act=prev]').addEventListener('click',()=>{playing=false;syncPlay();go(i-1);});
+  root.querySelector('[data-act=next]').addEventListener('click',()=>{playing=false;syncPlay();go(i+1);});
+  root.querySelector('[data-act=replay]').addEventListener('click',()=>{playing=true;syncPlay();go(0);});
+  root.querySelector('[data-act=play]').addEventListener('click',()=>{
+    playing=!playing;syncPlay();
+    if(playing){
+      if(phase>=1){
+        if(i>=frames.length-1){go(0);}
+        else{i++;t0=performance.now();phase=0;}
+      }else t0=performance.now()-phase*(frames[i].dur||2200);
+      loop();
+    }else cancelAnimationFrame(raf);
+  });
+  let sx=0,sy=0;
+  cv.addEventListener('touchstart',e=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY;},{passive:true});
+  cv.addEventListener('touchend',e=>{
+    const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+    if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.4){
+      playing=false;syncPlay();
+      if(dx<0)go(i+1);else go(i-1);
+    }
+  },{passive:true});
+  draw(1);
+  return {go,draw};
+}
+
+/* ===== Animation A: self-attention step by step ===== */
+(function(){
+  const src=['我','爱','你'];
+  const X=D.X, K=D.Ke, S=D.Se, A=D.Ae, Z=D.Ze, V=D.Ve;
+  function frames(){
+    return [
+      {dur:2400, caption:'编码器输入 <b>X</b>（嵌入×2 + 正弦位置编码）。每一行是一个词的 4 维向量。注意「爱」的最后一维是 <b>−1.00</b>，负数是正常的坐标。',
+        draw(c,W,H,p){
+          T(c,'编码器输入 X　（玩具 d_model = 4）',500,36,{al:'center',s:20,b:true,c:COL.y,a:p});
+          Mat(c,340,120,X,110,70,{a:p,n:2,s:16,rl:src,cl:['1','2','3','4'],lo:-2.2,hi:2.6,rs:18,cs:14});
+          T(c,'行 = 词，列 = 向量的各个维度。这就是自注意力的输入。',500,440,{al:'center',s:16,c:COL.g,a:p});
+        }},
+      {dur:2600, caption:'① 线性投影：<b>Q = X W<sub>Q</sub></b>，<b>K = X W<sub>K</sub></b>，<b>V = X W<sub>V</sub></b>。玩具里 W<sub>Q</sub>=W<sub>V</sub>=I，所以 Q=V=X；W<sub>K</sub> 不是单位矩阵，K 与 X 不同。真实模型里三套权重都是学出来的。',
+        draw(c,W,H,p){
+          T(c,'Q = X W_Q　　K = X W_K　　V = X W_V',500,32,{al:'center',s:18,b:true,c:COL.w,a:p});
+          Mat(c,40,90,X,70,48,{a:p,n:2,s:12,rl:src,title:'Q（=X）',lo:-2.2,hi:2.6,tc0:COL.q,rs:16});
+          Mat(c,370,90,K,70,48,{a:p,n:2,s:12,rl:src,title:'K = X W_K',lo:-2.2,hi:3.2,tc0:COL.k,rs:16});
+          Mat(c,700,90,V,70,48,{a:p,n:2,s:12,rl:src,title:'V（=X）',lo:-2.2,hi:2.6,tc0:COL.v,rs:16});
+          T(c,'形状都是 3×4。W_Q、W_K、W_V 是训练参数（同一层所有位置共用）。',500,390,{al:'center',s:15,c:COL.g,a:p});
+          T(c,'Q 橙色　K 青色　V 绿色　—— 后面一直用这三种颜色',500,430,{al:'center',s:14,c:COL.g,a:p});
+        }},
+      {dur:2600, caption:'② 打分 <b>S = QK<sup>⊤</sup> / √d<sub>k</sub></b>。√d<sub>k</sub>=2 是固定常数。S 可以为负：例如「我」对「你」的分数是 <b>−0.585</b>，表示这两个向量方向不太一致。',
+        draw(c,W,H,p){
+          T(c,'S = Q Kᵀ / √d_k　　√d_k = 2',500,32,{al:'center',s:18,b:true,c:COL.w,a:p});
+          Mat(c,300,90,S,110,70,{a:p,n:3,s:16,rl:src,cl:src,title:'分数 S　3×3',lo:-1.5,hi:2.2,rs:18,cs:16,
+            hl:(i,j)=>i===0&&j===2,hlc:COL.r});
+          T(c,'第 i 行第 j 列 =（第 i 个词的 Q）·（第 j 个词的 K）/ 2',500,400,{al:'center',s:15,c:COL.g,a:p});
+          T(c,'红框：我 → 你  的分数 −0.585（负分，不太相关）',500,440,{al:'center',s:15,c:COL.r,a:p});
+        }},
+      {dur:2800, caption:'③ softmax <b>按行</b>把分数变成权重。先看「我」这一行：分数 [1.250, 2.116, −0.585] → 权重 <b>[0.283, 0.672, 0.045]</b>，加起来等于 1。负分数变成很小的正权重，不会变成 0。',
+        draw(c,W,H,p){
+          rowSoftmax(c,0,p);
+        }},
+      {dur:2800, caption:'「爱」这一行：分数 [1.728, 0.537, 0.830] → 权重 <b>[0.584, 0.178, 0.238]</b>。「爱」看「我」最多（0.584）。这是贯穿全文的关键一行。',
+        draw(c,W,H,p){
+          rowSoftmax(c,1,p);
+        }},
+      {dur:2600, caption:'「你」这一行：<b>[0.032, 0.718, 0.250]</b>，看「爱」最多。三行都算完，得到完整的注意力矩阵 A。每一行和为 1；列没有归一化，列和不必为 1。',
+        draw(c,W,H,p){
+          rowSoftmax(c,2,p);
+        }},
+      {dur:2400, caption:'<b>行 = 谁在看</b>（Query），<b>列 = 被看的是谁</b>（Key）。读 A 时按行读：那是一个词的注意力分布。不要把列加起来当成概率。',
+        draw(c,W,H,p){
+          T(c,'行 = 谁在看，列 = 被看的是谁',500,32,{al:'center',s:20,b:true,c:COL.y,a:p});
+          Mat(c,300,90,A,110,70,{a:p,n:3,s:16,rl:src,cl:src,title:'注意力权重 A',lo:0,hi:0.8,rs:18,cs:16,
+            fill:(v)=>heat(v,0,0.85)});
+          // row sums
+          A.forEach((r,i)=>{
+            const s=r.reduce((a,b)=>a+b,0);
+            T(c,'行和 '+fmt(s,3),300+3*110+10,90+i*70+35,{s:14,c:COL.ok,a:p,mono:true});
+          });
+          T(c,'列和不必为 1（这里约 0.90、1.57、0.53）',500,430,{al:'center',s:15,c:COL.g,a:p});
+        }},
+      {dur:3200, caption:'④ <b>Z = A V</b>，按行对 V 做加权平均。以「爱」为例：z = 0.584·V<sub>我</sub> + 0.178·V<sub>爱</sub> + 0.238·V<sub>你</sub>。第 3 维：0.584×(−2.00)+0.178×0.01+0.238×2.02 = <b>−0.686</b>。A 全是正数，Z 仍可为负。',
+        draw(c,W,H,p){
+          T(c,'Z = A V　　「爱」这一行的加权平均',500,28,{al:'center',s:18,b:true,c:COL.w,a:p});
+          T(c,'V 的三行',150,70,{al:'center',s:14,c:COL.v,a:p,b:true});
+          Mat(c,40,90,V,70,48,{a:p,n:2,s:13,rl:src,tc0:COL.v,lo:-2.2,hi:2.6,rs:16});
+          T(c,'权重（爱）',430,120,{al:'center',s:14,c:COL.y,a:p,b:true});
+          A[1].forEach((w,i)=>{
+            RR(c,370,90+i*52,120,44,{f:'#2a2410',st:COL.y,t:fmt(w,3),ts:18,tb:true,tc:COL.y,a:p});
+          });
+          const p2=clamp((p-0.25)/0.75);
+          Arr(c,500,160,590,160,{a:p2,c:COL.y,t:p2,w:2});
+          T(c,'Z「爱」',750,80,{al:'center',s:14,c:COL.p,a:p2,b:true});
+          Mat(c,650,100,[Z[1]],80,50,{a:p2,n:3,s:14,cl:['1','2','3','4'],lo:-2,hi:2,
+            hl:(i,j)=>j===2,hlc:COL.r});
+          T(c,'第 3 维 = 0.584×(−2.00) + 0.178×0.01 + 0.238×2.02 = −0.686',500,360,{al:'center',s:15,c:COL.r,a:p2,b:true});
+          T(c,'「爱」最关注「我」（0.584），而「我」在第 3 维是 −2.00，所以结果被拉成负数。',500,400,{al:'center',s:14,c:COL.g,a:p2});
+          T(c,'完整 Z「爱」= [ 1.058,  0.936,  −0.686,  0.645 ]',500,440,{al:'center',s:15,c:COL.p,a:p2,mono:true});
+        }},
+      {dur:2400, caption:'三行都算完，得到 Z（3×4）。下一步还会乘 W<sub>O</sub>（玩具里是单位矩阵）、加残差、做 LayerNorm，再过 FFN，才是这一层的输出。自注意力到这里还没有「预测」。',
+        draw(c,W,H,p){
+          T(c,'自注意力输出 Z（加权平均之后）',500,32,{al:'center',s:18,b:true,c:COL.w,a:p});
+          Mat(c,300,90,Z,110,70,{a:p,n:3,s:15,rl:src,cl:['1','2','3','4'],title:'Z  3×4',lo:-2,hi:2.2,rs:18,cs:14});
+          T(c,'后面：×W_O  →  残差+LayerNorm  →  FFN  →  本层输出 H',500,420,{al:'center',s:16,c:COL.g,a:p});
+        }},
+    ];
+  }
+  function rowSoftmax(c,row,p){
+    const names=['我','爱','你'];
+    T(c,'softmax 按行　　当前行：「'+names[row]+'」在看谁',500,28,{al:'center',s:18,b:true,c:COL.w});
+    T(c,'分数 S（这一行）',250,80,{al:'center',s:14,c:COL.g,b:true});
+    Mat(c,80,100,[S[row]],110,56,{a:1,n:3,s:16,cl:names,lo:-1.5,hi:2.2});
+    Arr(c,420,128,500,128,{c:COL.y,w:2,t:clamp(p*2)});
+    T(c,'权重 A（这一行）',750,80,{al:'center',s:14,c:COL.y,b:true,a:clamp(p*1.5)});
+    const aShow=A[row].map((v,j)=>p>0.3?v:0);
+    // bars
+    A[row].forEach((v,j)=>{
+      const x=560+j*130, y=200, h=v*140*clamp((p-0.2)/0.7);
+      RR(c,x,y+140-h,90,h,{f:heat(v,0,0.85),r:6,a:clamp((p-0.15)/0.6)});
+      T(c,names[j],x+45,y+160,{al:'center',s:16,c:COL.w});
+      T(c,fmt(v,3),x+45,y+140-h-14,{al:'center',s:16,c:COL.y,b:true,mono:true,a:clamp((p-0.3)/0.5)});
+    });
+    T(c,'行和 = 1.000　　负分数（若有）变成很小的正权重',500,500,{al:'center',s:15,c:COL.ok,a:clamp(p)});
+    // show full A faintly
+    T(c,'完整 A（已完成的行）',120,290,{al:'center',s:13,c:COL.g,a:0.9});
+    Mat(c,40,310,A,70,42,{a:0.95,n:3,s:12,rl:names,lo:0,hi:0.8,fill:(v)=>heat(v,0,0.85),
+      cellA:(i)=>i<=row?1:0.15,rs:15});
+  }
+  mountPlayer(document.getElementById('anim-attn'), frames(), 1000, 560);
+})();
+
+/* ===== Animation B: multi-head concat along columns ===== */
+(function(){
+  const toks=['我','爱','你'];
+  // schematic 3x2 per head (representing 64 dims compressed) for visual
+  function frames(){
+    return [
+      {dur:2200, caption:'原论文把 d<sub>model</sub>=512 拆成 <b>8 个头</b>，每个头的维度是 64。8 个头拿<b>同一个输入 X</b>，各自用自己的 W<sub>Q</sub>、W<sub>K</sub>、W<sub>V</sub> 并行算注意力。（玩具是单头，本动画按论文尺寸示意。）',
+        draw(c,W,H,p){
+          T(c,'同一个 X，进入 8 个并行的头',500,30,{al:'center',s:20,b:true,c:COL.w,a:p});
+          RR(c,390,70,220,70,{f:'#1a2438',st:COL.acc||'#4fc3f7',t:'输入 X　n×512',ts:16,tb:true,a:p});
+          for(let h=0;h<8;h++){
+            const x=30+h*122, y=240;
+            Arr(c,500,145,x+50,y,{a:p,c:COL.g,t:p,w:1.2,L:6});
+            RR(c,x,y,100,90,{f:'#1e2840',st:['#ff8a65','#4fc3f7','#81c784','#ffd54f','#ce93d8','#90caf9','#ffab91','#a5d6a7'][h],
+              t:'头 '+(h+1)+'\nZ  n×64',ts:14,a:p});
+          }
+          T(c,'每个头独立的 W_Q、W_K、W_V（512×64）　互不共享',500,400,{al:'center',s:15,c:COL.g,a:p});
+          T(c,'输出各是 n×64，n=3 个词（我、爱、你）',500,440,{al:'center',s:15,c:COL.g,a:p});
+        }},
+      {dur:2400, caption:'每个头输出一个 Z<sub>i</sub>，形状 <b>n×64</b>。图中每个小块的高度是 3 行（3 个词），宽度代表 64 维。注意：每个头的第 2 行都对应同一个词「爱」。',
+        draw(c,W,H,p){
+          T(c,'8 个 Z_i，每个都是 3 行 × 64 列',500,28,{al:'center',s:18,b:true,c:COL.w,a:p});
+          drawHeads(c,p,0);
+          T(c,'行（词）已经对齐：每个头的第 2 行都是「爱」在这个头里的 64 维结果',500,470,{al:'center',s:15,c:COL.y,a:p});
+        }},
+      {dur:3000, caption:'<b>Concat 沿列拼接</b>：8 个头左右排开，行数不变。形状从 8 个 n×64 变成一个 <b>n×512</b>。「爱」那一行变成 64×8=512 维，首尾相连，仍是一行。',
+        draw(c,W,H,p){
+          T(c,'Concat = 沿最后一维（列）横着拼，不是加行',500,28,{al:'center',s:18,b:true,c:COL.y,a:p});
+          drawHeads(c,p,p); // p=1 fully concatenated
+          T(c,'形状：n × (8×64) = n × 512　　行数 n 仍然是 3',500,470,{al:'center',s:16,c:COL.ok,a:clamp(p)});
+        }},
+      {dur:2600, caption:'再乘以这一层唯一的 <b>W<sub>O</sub></b>（512×512），输出仍是 n×512，回到 d<sub>model</sub>，才能和残差 X 相加。如果误做成「加行」，会变成 24×64，就没法和 X 的 3 行对齐。',
+        draw(c,W,H,p){
+          T(c,'Concat 之后 × W_O，回到 d_model = 512',500,28,{al:'center',s:18,b:true,c:COL.w,a:p});
+          // concatenated block
+          RR(c,80,90,480,210,{f:'#1a2030',st:COL.y,a:p,lw:2});
+          T(c,'Concat 结果  3×512',320,80,{al:'center',s:15,c:COL.y,a:p,b:true});
+          toks.forEach((t,i)=>{
+            RR(c,100,110+i*60,440,50,{f:i===1?'#2a2410':'#1e2840',st:i===1?COL.y:COL.ln,t:t+'　512 维（8 个 64 维首尾相连）',ts:15,a:p});
+          });
+          Arr(c,575,195,670,195,{a:p,c:COL.p,t:p,w:2});
+          T(c,'× W_O',622,175,{al:'center',s:13,c:COL.p,a:p});
+          RR(c,680,90,260,210,{f:'#241830',st:COL.p,a:p,lw:2});
+          T(c,'输出  3×512',810,80,{al:'center',s:15,c:COL.p,a:p,b:true});
+          toks.forEach((t,i)=>{
+            RR(c,700,110+i*60,220,50,{f:'#2a1a38',st:COL.p,t:t+'　512 维',ts:15,a:p});
+          });
+          const p2=clamp((p-0.4)/0.6);
+          T(c,'可以和残差 X（也是 3×512）直接相加  →  LayerNorm',500,400,{al:'center',s:16,c:COL.ok,a:p2});
+          T(c,'错误的「加行」会变成 24×64，8 个头变成 8 组词，后面无法对齐。',500,445,{al:'center',s:15,c:COL.r,a:p2});
+        }},
+    ];
+  }
+  function drawHeads(c,p,merge){
+    const colors=['#ff8a65','#4fc3f7','#81c784','#ffd54f','#ce93d8','#90caf9','#ffab91','#a5d6a7'];
+    const spreadX=[], spreadY=150, w=92, h=200;
+    for(let i=0;i<8;i++) spreadX.push(28+i*122);
+    const tgtW=70;
+    const blockW=8*tgtW;
+    const blockX=500-blockW/2;
+    const tgtX=[];
+    for(let i=0;i<8;i++) tgtX.push(blockX+i*tgtW);
+    const toks=['我','爱','你'];
+    for(let i=0;i<8;i++){
+      const x=lerp(spreadX[i], tgtX[i], ease(merge));
+      const ww=lerp(w, tgtW-2, ease(merge));
+      RR(c,x,spreadY,ww,h,{f:'#1a2233',st:colors[i],a:1,lw:2,r:5});
+      T(c,merge>0.7?'':'头'+(i+1),x+ww/2,spreadY-16,{al:'center',s:13,c:colors[i],a:1-merge*0.5,b:true});
+      toks.forEach((t,r)=>{
+        RR(c,x+3,spreadY+12+r*60,ww-6,52,{f:r===1?'#2a2418':'#161e2e',r:4,a:1,
+          t:merge<0.5?t+' 64d':(i===0?t:''),ts:13,tc:r===1?COL.y:COL.w});
+      });
+    }
+    if(merge>0.05){
+      const a=clamp((merge-0.05)/0.4);
+      const x0=tgtX[0]-4, y0=spreadY-6, ww=8*tgtW+6, hh=h+12;
+      c.save();c.globalAlpha=a;c.strokeStyle=COL.y;c.lineWidth=2.5;
+      c.beginPath();if(c.roundRect)c.roundRect(x0,y0,ww,hh,8);else c.rect(x0,y0,ww,hh);c.stroke();c.restore();
+      T(c,'Concat 结果：3 行 × 512 列（行=我、爱、你，列数 64×8）',500,spreadY+h+28,{al:'center',s:16,c:COL.y,b:true,a:clamp((merge-0.5)/0.4)});
+    }
+  }
+  mountPlayer(document.getElementById('anim-concat'), frames(), 1000, 520);
+})();
+
+/* ===== Animation C: one token flows through ALL layers ===== */
+(function(){
+  const toks=['我','爱','你'];
+  const cols=['#81c784','#ffd54f','#4fc3f7'];
+  function frames(){
+    return [
+      {dur:2600, caption:'先看<b>错误</b>的画法：以为第 1 层处理「我」、第 2 层处理「爱」、第 3 层处理「你」。层数被画成和句长相等。这是错的。',
+        draw(c,W,H,p){
+          T(c,'错误：一层对应一个词',500,36,{al:'center',s:22,b:true,c:COL.r,a:p});
+          toks.forEach((t,i)=>{
+            RR(c,280,90+i*110,440,90,{f:'#2a1618',st:COL.r,lw:2,a:p,
+              t:'第 '+(i+1)+' 层　　只处理「'+t+'」？',ts:20,tb:true,tc:'#ffcdd2'});
+          });
+          // red X
+          const p2=clamp((p-0.35)/0.5);
+          c.save();c.globalAlpha=p2;c.strokeStyle=COL.r;c.lineWidth=14;c.lineCap='round';
+          c.beginPath();c.moveTo(220,70);c.lineTo(780,430);c.stroke();
+          c.beginPath();c.moveTo(780,70);c.lineTo(220,430);c.stroke();c.restore();
+          T(c,'层数 ≠ 句子长度。原论文固定 6 层，句子可以任意长。',500,490,{al:'center',s:17,c:COL.y,a:p2,b:true});
+        }},
+      {dur:2600, caption:'<b>正确</b>：「我」「爱」「你」<b>一起</b>进入第 1 层。每一层的输入和输出都是 3 行，形状始终是 n×d<sub>model</sub>。',
+        draw(c,W,H,p){
+          T(c,'正确：每一层同时处理所有词',500,32,{al:'center',s:20,b:true,c:COL.ok,a:p});
+          drawLayers(c,3,p, -1);
+        }},
+      {dur:2400, caption:'第 1 层的输出（3 行）全部送给第 2 层。第 2 层的 8 个头在这个<b>新输入</b>上重新算注意力。不是「第 2 层去接下一个词」。',
+        draw(c,W,H,p){
+          T(c,'第 1 层的 3 行输出，全部进入第 2 层',500,32,{al:'center',s:20,b:true,c:COL.w,a:p});
+          drawLayers(c,2,p, -1);
+        }},
+      {dur:2800, caption:'高亮「爱」：它从第 1 层一路走到第 6 层（原论文层数）。<b>每个词都要穿过所有层</b>。h<sub>爱</sub><sup>(0)</sup> → h<sub>爱</sub><sup>(1)</sup> → ⋯ → h<sub>爱</sub><sup>(6)</sup>。玩具实际只有 1 层，结构相同。',
+        draw(c,W,H,p){
+          T(c,'「爱」穿过全部 6 层（我、你同时走，这里只高亮爱）',500,32,{al:'center',s:18,b:true,c:COL.y,a:p});
+          const lit=Math.min(6,1+Math.floor(p*6));
+          drawLayers(c,6,1, 1, lit);
+        }},
+      {dur:2600, caption:'训练时和编码器里：3 个词在每一层<b>并行</b>一次算完，没有逐步生成。推理时是逐步的，但每一步这个新词仍然要走完所有层，才到最后一层去算 logits、选出下一个词。',
+        draw(c,W,H,p){
+          T(c,'走完所有层之后，才在最后一层选词',500,30,{al:'center',s:20,b:true,c:COL.w,a:p});
+          drawLayers(c,6,p, 1, 6);
+          const p2=clamp((p-0.3)/0.7);
+          Arr(c,500,430,500,470,{a:p2,c:COL.y,t:p2,w:2.5});
+          RR(c,300,475,400,48,{f:'#14301a',st:COL.ok,t:'只有最后一层：h⁽ᴺ⁾ × W_vocab → logits → 选词',ts:15,tb:true,tc:COL.ok,a:p2});
+        }},
+    ];
+  }
+  function drawLayers(c,nShow,p, highlightTok, litUpto){
+    const n=nShow, Wl=700, x0=150;
+    const top=70, gap=n<=3?100:54, h=n<=3?70:42;
+    for(let L=1;L<=n;L++){
+      const y=top+(L-1)*gap;
+      const vis=n<=2?p:1;
+      const on=litUpto==null||L<=litUpto;
+      RR(c,x0,y,Wl,h,{f:on?'#1a2438':'#141820',st:on?'#3a4870':'#2a3040',a:vis,lw:1.5,
+        t:h>=60?('第 '+L+' 层'):'',ts:14,tc:COL.g});
+      if(h<60)T(c,'L'+L,x0-28,y+h/2,{al:'center',s:13,c:COL.g,a:vis});
+      toks.forEach((t,i)=>{
+        const tw=140, tx=x0+40+i*220;
+        const isH=highlightTok===i;
+        RR(c,tx,y+6,tw,h-12,{f:isH&&on?'#2a2410':'#1e2840',st:isH&&on?COL.y:cols[i],
+          t:t,ts:h>=60?18:15,tb:isH,tc:isH?COL.y:cols[i],a:vis});
+        if(isH&&on) T(c,'h⁽'+L+'⁾',tx+tw+6,y+h/2,{s:12,c:COL.y,a:vis,mono:true});
+      });
+      if(L<n){
+        const ay=y+h, by=y+gap;
+        toks.forEach((t,i)=>{
+          const tx=x0+40+i*220+70;
+          Arr(c,tx,ay,tx,by,{a:vis*0.9,c:highlightTok===i?COL.y:COL.g,w:highlightTok===i?2.5:1.2,t:p,L:6});
+        });
+      }
+    }
+  }
+  mountPlayer(document.getElementById('anim-flow'), frames(), 1000, 540);
+})();
+
+/* ===== Animation D: FULL autoregressive loop =====
+   Must show: layers → logits → softmax → predicted token → back to layer 1.
+   2 layers for structure; numbers from 1-layer toy. */
+(function(){
+  const vocab=D.vocab; // BOS EOS I love you 我 爱 你
+  const src=['我','爱','你'];
+  const tin=D.tin; // BOS I love you
+  const tout=D.tout; // I love you EOS
+  const P=D.P, Ac=D.Ac, Am=D.Am, H=D.H;
+  const pickP=[0.887,0.977,0.924,0.914];
+  const pickName=['I','love','you','<EOS>'];
+  const crossNote=[
+    '看「我」0.779（要预测 I）',
+    '看「爱」0.758（要预测 love）',
+    '看「你」0.901（要预测 you）',
+    '看「我」0.430、「你」0.515（要预测 <EOS>）'
+  ];
+
+  function frames(){
+    const out=[];
+    out.push({dur:3200, caption:'先看<b>完整循环</b>的总图。一个词从第 1 层走到第 N 层，最后一层才变成 logits、选出下一个词；这个词再作为下一步输入，回到第 1 层。中间层不选词。左边的 H 只算一次。',
+      draw(c,W,Hgt,p){ drawOverview(c,W,Hgt,p); }});
+
+    out.push({dur:2600, caption:'编码器已经算好 <b>H</b>（第 9 章），生成过程中不变。交叉注意力的 K<sup>c</sup>=H W<sub>K</sub><sup>c</sup>、V<sup>c</sup>=H W<sub>V</sub><sup>c</sup> 每层只算一次，不会随生成变长。下面开始第 1 步。',
+      draw(c,W,Hgt,p){ drawStep(c,W,Hgt,p,{t:0,phase:'h',intro:true}); }});
+
+    // four generation steps, each with several sub-phases
+    for(let t=0;t<4;t++){
+      const inp=tin.slice(0,t+1).map(x=>x==='<BOS>'?'⟨BOS⟩':x).join(' ');
+      const nxt=pickName[t];
+      out.push({dur:2800, caption:'<b>第 '+(t+1)+' 步</b>，输入送到第 1 层：<b>'+esc(inp)+'</b>。只为<b>最新这个词</b>新算 q、k、v；更早的 k、v 从<b>本层缓存</b>读出（第 1 步缓存是空的）。',
+        draw(c,W,Hgt,p){ drawStep(c,W,Hgt,p,{t,phase:'self'}); }});
+      out.push({dur:2600, caption:'同一层接着做<b>交叉注意力</b>：Q 来自自注意力之后的 u，K<sup>c</sup>、V<sup>c</sup> 来自左边的 H。'+crossNote[t]+'。然后 FFN，得到 h<sup>(1)</sup>，<b>只把 h 传给下一层</b>，不传 K/V。',
+        draw(c,W,Hgt,p){ drawStep(c,W,Hgt,p,{t,phase:'cross'}); }});
+      out.push({dur:2400, caption:'第 N 层用<b>自己的</b>权重和<b>自己的</b>缓存再做一遍（图中用第 N 层展示结构）。层间只收 h。玩具里 N=1，所以 h<sup>(1)</sup> 就是 h<sup>(N)</sup>，直接去算 logits。',
+        draw(c,W,Hgt,p){ drawStep(c,W,Hgt,p,{t,phase:'layerN'}); }});
+      out.push({dur:3200, caption:'<b>最后一层</b>的 h<sup>(N)</sup> 乘以 W<sub>vocab</sub> 得到 logits，softmax 变成概率。贪心选出 <b>'+esc(nxt)+'（'+pickP[t]+'）</b>。这个词成为第 '+(t+2)+' 步的输入，<b>从第 1 层重新往上走</b>'+(t===3?'。选出 ⟨EOS⟩，生成结束。':'。'),
+        draw(c,W,Hgt,p){ drawStep(c,W,Hgt,p,{t,phase:'logits'}); }});
+    }
+    out.push({dur:3000, caption:'四步完成：⟨BOS⟩→I（0.887）→love（0.977）→you（0.924）→⟨EOS⟩（0.914）。请再看一次箭头：<b>只有最后一层指向选词，选出的词回到第 1 层</b>。中间层只把 h 往上传，各层缓存只给本层后续步骤用。',
+      draw(c,W,Hgt,p){ drawOverview(c,W,Hgt,p,true); }});
+    return out;
+  }
+  function esc(s){return s.replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+  function drawH(c,x,y,a){
+    RR(c,x,y,236,208,{f:'#123040',st:'#4fc3f7',lw:2,a,r:10});
+    T(c,'编码器输出 H',x+118,y+18,{al:'center',s:14,c:'#4fc3f7',b:true,a});
+    T(c,'只算一次，不再变',x+118,y+38,{al:'center',s:11,c:COL.g,a});
+    Mat(c,x+36,y+58,H,48,38,{a,n:2,s:11,rl:src,lo:-1.5,hi:1.7,rs:15});
+  }
+
+  function drawOverview(c,W,Hgt,p,done){
+    T(c,done?'完整循环已走完四步':'完整循环总览：层 → 选词 → 回到第 1 层',550,24,{al:'center',s:18,b:true,c:COL.y,a:p});
+    drawH(c,20,70,p);
+    // layers stack
+    RR(c,280,60,500,250,{f:'#151c2c',st:'#3a4870',a:p,lw:1.5,r:12});
+    T(c,'解码器',530,78,{al:'center',s:13,c:COL.g,a:p});
+    RR(c,310,95,440,90,{f:'#1e2840',st:COL.q,a:p,lw:2,r:10});
+    T(c,'第 1 层',530,112,{al:'center',s:15,c:COL.q,b:true,a:p});
+    T(c,'掩码自注意力（自己的 cache）→ 交叉注意力（读 H）→ FFN',530,140,{al:'center',s:12,c:COL.w,a:p});
+    T(c,'输出 h⁽¹⁾　　只把 h 往上传，不传 K/V',530,164,{al:'center',s:13,c:COL.y,a:p});
+    Arr(c,530,188,530,212,{a:p,c:COL.y,t:p,w:2});
+    RR(c,310,214,440,80,{f:'#1e2840',st:COL.p,a:p,lw:2,r:10});
+    T(c,'第 N 层（原论文 N=6；玩具 N=1）',530,232,{al:'center',s:15,c:COL.p,b:true,a:p});
+    T(c,'自己的 W 和 cache　　输出 h⁽ᴺ⁾',530,260,{al:'center',s:13,c:COL.w,a:p});
+
+    // logits
+    Arr(c,750,255,840,255,{a:p,c:COL.ok,t:p,w:2.5});
+    T(c,'只有最后一层',795,235,{al:'center',s:11,c:COL.ok,a:p});
+    RR(c,845,200,230,110,{f:'#14301a',st:COL.ok,a:p,lw:2,r:10});
+    T(c,'h⁽ᴺ⁾ × W_vocab',960,224,{al:'center',s:14,c:COL.ok,b:true,a:p});
+    T(c,'logits → softmax',960,250,{al:'center',s:14,c:COL.w,a:p});
+    T(c,'选出下一个词',960,276,{al:'center',s:15,c:COL.y,b:true,a:p});
+
+    // feedback arrow
+    const p2=clamp((p-0.35)/0.65);
+    c.save();c.globalAlpha=p2;c.strokeStyle=COL.y;c.lineWidth=3;c.setLineDash([]);
+    c.beginPath();c.moveTo(960,312);c.lineTo(960,520);c.lineTo(310,520);c.lineTo(310,55);c.stroke();
+    // arrow head at layer 1 top
+    c.fillStyle=COL.y;
+    c.beginPath();c.moveTo(310,55);c.lineTo(300,72);c.lineTo(320,72);c.closePath();c.fill();
+    c.restore();
+    T(c,'选出的词作为下一步输入，回到第 1 层（不是回到第 N 层）',630,548,{al:'center',s:15,c:COL.y,b:true,a:p2});
+    if(done){
+      T(c,'⟨BOS⟩ → I 0.887 → love 0.977 → you 0.924 → ⟨EOS⟩ 0.914',550,600,{al:'center',s:17,c:COL.ok,b:true,a:p});
+      T(c,'平均交叉熵 0.078（已核对）',550,638,{al:'center',s:14,c:COL.g,a:p});
+    }else{
+      T(c,'下面按第 1～4 步把每一格展开。第 2 层/第 N 层展示结构；概率数字来自玩具的 1 层模型。',550,600,{al:'center',s:14,c:COL.g,a:p});
+    }
+    // H to cross attn
+    Arr(c,222,170,310,150,{a:p*0.8,c:'#4fc3f7',t:p,w:1.5,dash:[5,4]});
+    T(c,'H',250,130,{s:12,c:'#4fc3f7',a:p});
+  }
+
+  function drawStep(c,W,Hgt,p,opt){
+    const t=opt.t, phase=opt.phase;
+    const inpTok=tin[t];
+    const inpLabel=inpTok==='<BOS>'?'⟨BOS⟩':inpTok;
+    const next=pickName[t];
+    const nextL=next==='<EOS>'?'⟨EOS⟩':next;
+    drawH(c,16,80,1);
+    T(c,'第 '+(t+1)+' 步 / 4　　当前输入：'+inpLabel+(t>0?'（新词）':''), 640, 22,{al:'center',s:18,b:true,c:COL.y});
+    T(c,'已生成：'+(t===0?'（还没有）':tin.slice(1,t+1).join(' ')), 640, 48,{al:'center',s:13,c:COL.g});
+
+    // Layer 1 box
+    const L1on=true;
+    RR(c,260,70,510,230,{f:'#151c2c',st:phase==='self'||phase==='cross'?COL.q:'#3a4870',lw:2,r:12});
+    T(c,'第 1 层',515,88,{al:'center',s:15,c:COL.q,b:true});
+
+    // cache visualization
+    T(c,'本层 KV cache',280,112,{s:12,c:COL.k});
+    const cached=phase==='self'||phase==='cross'||phase==='layerN'||phase==='logits'?t+1:t;
+    for(let i=0;i<4;i++){
+      const lab=tin[i]==='<BOS>'?'BOS':tin[i];
+      const filled=i<cached;
+      const isNew=i===t && (phase==='self'||phase==='cross'||phase==='layerN'||phase==='logits');
+      RR(c,270+i*80,122,74,36,{f:filled?(isNew?'#1a3a2a':'#1a2838'):'#121820',
+        st:filled?(isNew?COL.ok:COL.k):'#2a3040',
+        t:filled?('k '+lab):'·',ts:11,tc:filled?COL.w:COL.g,a:1,r:5});
+      RR(c,270+i*80,162,74,36,{f:filled?(isNew?'#1a3a2a':'#1a2838'):'#121820',
+        st:filled?(isNew?COL.ok:COL.v):'#2a3040',
+        t:filled?('v '+lab):'·',ts:11,tc:filled?COL.w:COL.g,a:1,r:5});
+    }
+    if(t>0 && (phase==='self'||phase==='cross')){
+      T(c,'读出前 '+t+' 行（已缓存）＋ 新算的第 '+(t+1)+' 行',510,212,{al:'center',s:12,c:COL.k});
+    }else if(t===0 && phase==='self'){
+      T(c,'第 1 步：缓存为空，只新算 ⟨BOS⟩ 的 k、v 并写入',510,212,{al:'center',s:12,c:COL.k});
+    }
+    // self attn weights
+    const arow=Am[t].slice(0,t+1);
+    T(c,'自注意力权重：['+arow.map(v=>fmt(v,3)).join(', ')+']',510,234,{al:'center',s:13,c:COL.y,mono:true,
+      a:phase==='self'||phase==='cross'||phase==='layerN'||phase==='logits'?1:0.3});
+
+    // cross
+    const showC=phase==='cross'||phase==='layerN'||phase==='logits';
+    Arr(c,252,170,260,200,{a:showC?p:0.25,c:'#4fc3f7',t:showC?p:0.3,w:1.6,dash:[4,3]});
+    T(c,'交叉注意力 ['+Ac[t].map(v=>fmt(v,3)).join(', ')+']  列=我 爱 你',510,262,{al:'center',s:13,c:'#4fc3f7',mono:true,a:showC?1:0.25});
+    T(c,'→ 残差+LN → FFN → 输出 h⁽¹⁾',510,284,{al:'center',s:13,c:COL.w,a:showC?1:0.3});
+
+    // arrow only h
+    Arr(c,510,302,510,328,{a:1,c:COL.y,w:2.5});
+    T(c,'只传 h，不传 K / V',620,318,{s:12,c:COL.y,b:true});
+
+    // Layer N
+    const showN=phase==='layerN'||phase==='logits'||phase==='cross';
+    RR(c,260,332,510,88,{f:'#1a1628',st:phase==='layerN'?COL.p:'#3a4870',lw:2,r:12,a:1});
+    T(c,'第 N 层　　自己的 W_Q⁽ᴺ⁾、W_K⁽ᴺ⁾、W_V⁽ᴺ⁾ 和自己的 cache',510,352,{al:'center',s:14,c:COL.p,b:true,a:showN?1:0.5});
+    T(c,'玩具 N=1：h⁽¹⁾ 就是 h⁽ᴺ⁾，直接去右边算 logits。若 N>1，这里把上一层的 h 再走一遍三子层。',510,378,{al:'center',s:12,c:COL.g,a:showN?1:0.5});
+    T(c,'输出 h⁽ᴺ⁾',510,402,{al:'center',s:13,c:COL.p,a:showN?1:0.4});
+
+    // logits panel
+    const showL=phase==='logits'||opt.intro;
+    RR(c,790,70,290,430,{f:'#101a14',st:showL&&phase==='logits'?COL.ok:'#2a4030',lw:2,r:12,a:1});
+    T(c,'最后一层才选词',935,94,{al:'center',s:15,c:COL.ok,b:true});
+    T(c,'logits = h⁽ᴺ⁾ W_vocab',935,118,{al:'center',s:12,c:COL.g});
+    const probs=P[t];
+    const maxi=probs.indexOf(Math.max(...probs));
+    const names=['⟨BOS⟩','⟨EOS⟩','I','love','you','我','爱','你'];
+    probs.forEach((pr,i)=>{
+      const y=140+i*36;
+      const w=Math.max(2,pr*148);
+      const lit=phase==='logits'&&i===maxi;
+      T(c,names[i],878,y+10,{al:'right',s:12,c:lit?COL.y:COL.g,b:lit});
+      RR(c,888,y,w,22,{f:lit?COL.y:(i===maxi?'#4caf50':'#2a4a30'),r:3,a:phase==='logits'||opt.intro?p:0.35});
+      T(c,fmt(pr,3),1068,y+11,{s:12,c:lit?COL.y:COL.g,mono:true,a:phase==='logits'||opt.intro?1:0.5,al:'right'});
+    });
+
+    if(phase==='logits'){
+      const p2=clamp((p-0.25)/0.7);
+      RR(c,810,445,250,40,{f:'#2a2410',st:COL.y,lw:2,t:'选出  '+nextL+'   ('+fmt(pickP[t],3)+')',ts:16,tb:true,tc:COL.y,a:p2});
+      // feedback arrow
+      c.save();c.globalAlpha=p2;c.strokeStyle=COL.y;c.lineWidth=3;
+      c.beginPath();c.moveTo(935,490);c.lineTo(935,640);c.lineTo(260,640);c.lineTo(260,70);c.stroke();
+      c.fillStyle=COL.y;c.beginPath();c.moveTo(260,70);c.lineTo(250,86);c.lineTo(270,86);c.closePath();c.fill();
+      c.restore();
+      T(c,t<3? (nextL+' 回到第 1 层，开始第 '+(t+2)+' 步') : '选出 ⟨EOS⟩，生成结束',
+        540,658,{al:'center',s:16,c:COL.y,b:true,a:p2});
+    }
+    if(opt.intro){
+      T(c,'H 已就绪，准备从 ⟨BOS⟩ 开始生成',540,500,{al:'center',s:16,c:COL.g,a:p});
+    }
+  }
+  mountPlayer(document.getElementById('anim-loop'), frames(), 1100, 680);
+})();
+
+/* ===== Chapter 14 checks: encoder 我 row + memory numbers ===== */
+(function(){
+  const s=D.Se[0], a=softmaxRow(s);
+  const okA=close(a,D.Ae[0],2e-3);
+  const perTok=2*6*8*64*2, m1000=perTok*1000, m2000=perTok*2000, b32=perTok*1000*32, cross30=2*6*8*64*30*2;
+  const okM=perTok===12288&&m1000===12288000&&m2000===24576000&&Math.abs(b32/1048576-375)<1e-9&&cross30===368640;
+  const el=document.getElementById('c14-mem');
+  if(el){
+    el.innerHTML=(okA&&okM)
+      ? '<span style="color:#66bb6a">✓ 页面加载时已用 JavaScript 重算：编码器「我」行 softmax('+s.map(v=>fmt(v,3)).join(', ')+') = ['+a.map(v=>v.toFixed(3)).join(', ')+']；每 token '+perTok.toLocaleString()+' B，1000 token '+m1000.toLocaleString()+' B（'+(m1000/1048576).toFixed(1)+' MiB），2000 token '+(m2000/1048576).toFixed(1)+' MiB，batch=32 时 '+(b32/1048576).toFixed(0)+' MiB，源句 30 token 的交叉注意力 '+cross30.toLocaleString()+' B。</span>'
+      : '<span style="color:#ef5350">第 14 章数字核对未通过，请检查。</span>';
+  }
+  if(!(okA&&okM)) console.error('ch14 verify fail',{okA,okM,a});
+})();
+
+/* ===== Animation E: per-layer KV cache append + full loop ===== */
+(function(){
+  const root=document.getElementById('anim-kv');
+  if(!root) return;
+  const P=D.P;
+  const pickP=[0.887,0.977,0.924];
+  const tin=['⟨BOS⟩','I','love'];
+  const tout=['I','love','you'];
+  const names=['⟨BOS⟩','⟨EOS⟩','I','love','you','我','爱','你'];
+  const W=1100,Hh=650;
+  // geometry
+  const LX=330,LW=270,LH=110;
+  const L2Y=175,L1Y=395;
+  const CX=20,CW=250;
+  const IN={x:390,y:575,w:150,h:46};
+  const LG={x:820,y:60,w:260,h:400};
+
+  function layerBox(c,y,title,lit){
+    RR(c,LX,y,LW,LH,{f:lit?'#1d2a44':'#18203a',st:lit?COL.acc:COL.ln,lw:lit?2.5:1.5,r:12});
+    T(c,title,LX+LW/2,y+20,{al:'center',s:15,b:true,c:lit?COL.acc:COL.w});
+    T(c,'① 掩码自注意力（读本层 cache）',LX+14,y+48,{s:12.5,c:COL.q});
+    T(c,'② 交叉注意力（读 K^c、V^c）',LX+14,y+70,{s:12.5,c:COL.k});
+    T(c,'③ FFN → h',LX+14,y+92,{s:12.5,c:COL.p});
+  }
+  function cachePanel(c,y,l,n,newA){
+    RR(c,CX,y,CW,LH,{f:'#121a2a',st:'#3a4870',r:10});
+    T(c,'第 '+l+' 层自己的 KV cache',CX+CW/2,y+16,{al:'center',s:13,b:true,c:COL.y});
+    for(let i=0;i<3;i++){
+      const ry=y+32+i*24;
+      const isNew=(i===n-1)&&newA<1;
+      const a=i<n?(isNew?newA:1):0;
+      if(i>=n){RR(c,CX+12,ry,CW-24,20,{f:null,st:'#2a3450',r:4});continue;}
+      RR(c,CX+12,ry,CW-24,20,{f:'#1b2438',st:isNew?COL.y:null,lw:2,r:4,a:Math.max(a,0.001)});
+      T(c,tin[i],CX+20,ry+10,{s:12,c:COL.w,a});
+      RR(c,CX+80,ry+3,70,14,{f:COL.k,r:3,a:a*0.85,t:'k'+'₁₂₃'[i]+'⁽'+'⁰¹²'[l]+'⁾',ts:11,tc:'#06202e'});
+      RR(c,CX+160,ry+3,70,14,{f:COL.v,r:3,a:a*0.85,t:'v'+'₁₂₃'[i]+'⁽'+'⁰¹²'[l]+'⁾',ts:11,tc:'#0b2410'});
+    }
+    T(c,'K⁽'+'⁰¹²'[l]+'⁾ 每头 '+n+'×64',CX+CW/2,y+LH+12,{al:'center',s:12,c:COL.g,mono:true});
+  }
+  function crossPanel(c){
+    RR(c,LX,40,LW,90,{f:'#122030',st:COL.k,lw:1.5,r:10});
+    T(c,'交叉注意力 K^c = H·W_K^c(ℓ)，V^c 同理',LX+LW/2,58,{al:'center',s:12.5,c:COL.k,b:true});
+    ['我','爱','你'].forEach((s,i)=>RR(c,LX+30+i*72,72,62,24,{f:'#1b3046',st:'#4fc3f7',r:4,t:s,ts:13}));
+    T(c,'每层各一份 · 只算一次 · 始终 3 行',LX+LW/2,114,{al:'center',s:12,c:COL.g});
+    Arr(c,LX+LW/2,130,LX+LW/2,L2Y,{c:COL.k,dash:[4,4],w:1.5});
+  }
+  function base(c,o){
+    // o: n1,n2 (rows), a1,a2 (new-row alpha), lit1,lit2, tok, tokA
+    crossPanel(c);
+    layerBox(c,L2Y,'第 2 层（= 第 N 层）',o.lit2);
+    layerBox(c,L1Y,'第 1 层',o.lit1);
+    cachePanel(c,L2Y,2,o.n2,o.a2);
+    cachePanel(c,L1Y,1,o.n1,o.a1);
+    // layer <-> cache arrows
+    [[L1Y,o.lit1],[L2Y,o.lit2]].forEach(([y,lit])=>{
+      Arr(c,LX,y+40,CX+CW+2,y+40,{c:lit?COL.y:COL.ln,w:2});
+      T(c,'追加',(LX+CX+CW)/2,y+30,{al:'center',s:11,c:lit?COL.y:COL.g});
+      Arr(c,CX+CW+2,y+78,LX,y+78,{c:lit?COL.q:COL.ln,w:1.5,dash:[4,3]});
+      T(c,'q 读全部行',(LX+CX+CW)/2,y+92,{al:'center',s:11,c:lit?COL.q:COL.g});
+    });
+    // input
+    RR(c,IN.x,IN.y,IN.w,IN.h,{f:'#2a2410',st:COL.y,lw:2,r:10,t:o.tok||'',ts:17,tb:true,tc:COL.y,a:o.tokA??1});
+    T(c,'本步输入 → h⁽⁰⁾',IN.x+IN.w/2,IN.y+IN.h+14,{al:'center',s:12,c:COL.g});
+    Arr(c,IN.x+IN.w/2,IN.y,IN.x+IN.w/2,L1Y+LH,{c:COL.w,w:2});
+    Arr(c,LX+LW/2,L1Y,LX+LW/2,L2Y+LH,{c:COL.w,w:2});
+    T(c,'层间只传 h⁽¹⁾，不传 k/v',LX+LW/2+8,(L1Y+L2Y+LH)/2,{s:12,c:COL.w});
+    Arr(c,LX+LW,L2Y+LH/2,LG.x,L2Y+LH/2,{c:COL.p,w:2});
+    T(c,'h⁽ᴺ⁾ · W_vocab',(LX+LW+LG.x)/2,L2Y+LH/2-12,{al:'center',s:12.5,c:COL.p});
+    // logits frame
+    RR(c,LG.x,LG.y,LG.w,LG.h,{f:'#101a14',st:o.showL?COL.ok:'#2a4030',lw:2,r:12});
+    T(c,'logits → softmax',LG.x+LG.w/2,LG.y+22,{al:'center',s:15,b:true,c:COL.ok});
+    T(c,'只有最后一层、最新位置',LG.x+LG.w/2,LG.y+44,{al:'center',s:12,c:COL.g});
+  }
+  function bars(c,t,p){
+    const pr=P[t], maxi=pr.indexOf(Math.max(...pr));
+    pr.forEach((v,i)=>{
+      const y=LG.y+66+i*38;
+      const lit=i===maxi;
+      T(c,names[i],LG.x+62,y+11,{al:'right',s:12,c:lit?COL.y:COL.g,b:lit});
+      RR(c,LG.x+70,y,Math.max(2,v*140*p),22,{f:lit?COL.y:'#2a4a30',r:3});
+      T(c,fmt(v,3),LG.x+LG.w-10,y+11,{al:'right',s:12,mono:true,c:lit?COL.y:COL.g,a:p});
+    });
+  }
+  function loopArrow(c,a,label){
+    c.save();c.globalAlpha=a;c.strokeStyle=COL.y;c.lineWidth=3;
+    c.beginPath();c.moveTo(LG.x+LG.w/2,LG.y+LG.h);c.lineTo(LG.x+LG.w/2,IN.y+IN.h/2);c.lineTo(IN.x+IN.w,IN.y+IN.h/2);c.stroke();
+    c.fillStyle=COL.y;c.beginPath();c.moveTo(IN.x+IN.w,IN.y+IN.h/2);c.lineTo(IN.x+IN.w+14,IN.y+IN.h/2-8);c.lineTo(IN.x+IN.w+14,IN.y+IN.h/2+8);c.closePath();c.fill();
+    c.restore();
+    T(c,label,(IN.x+IN.w+LG.x+LG.w/2)/2,IN.y+IN.h/2-16,{al:'center',s:14,b:true,c:COL.y,a});
+  }
+  function frames(){
+    const out=[];
+    out.push({dur:2600,caption:'生成开始前：编码器已经算好 H，每个解码器层用<b>自己的</b> W<sub>K</sub><sup>c(ℓ)</sup>、W<sub>V</sub><sup>c(ℓ)</sup> 算出 K<sup>c</sup>、V<sup>c</sup>（3 行，之后不变）。各层的自注意力缓存都是<b>空的</b>。第 1 步输入 ⟨BOS⟩。',
+      draw:(c,W,H,p)=>base(c,{n1:0,n2:0,a1:1,a2:1,tok:'⟨BOS⟩',tokA:p})});
+    for(let t=0;t<3;t++){
+      const n=t+1;
+      out.push({dur:3400,caption:'第 '+n+' 步：输入 <b>'+tin[t].replace('⟨','&lt;').replace('⟩','&gt;')+'</b>。第 1 层算 k<sub>'+n+'</sub><sup>(1)</sup> = h<sub>'+n+'</sub><sup>(0)</sup>W<sub>K</sub><sup>(1)</sup>，<b>追加</b>到第 1 层缓存末尾；输出 h<sub>'+n+'</sub><sup>(1)</sup> 交给第 2 层，第 2 层再算 k<sub>'+n+'</sub><sup>(2)</sup> = h<sub>'+n+'</sub><sup>(1)</sup>W<sub>K</sub><sup>(2)</sup> 追加到<b>自己的</b>缓存。每层缓存从 '+(n-1)+'×64 变成 '+n+'×64，旧行不动。q<sub>'+n+'</sub> 读本层全部 '+n+' 行。',
+        draw:(c,W,H,p)=>{
+          const a1=clamp(p/0.45), a2=clamp((p-0.5)/0.45);
+          base(c,{n1:n,n2:a2>0?n:n-1,a1,a2:a2>0?a2:1,lit1:p<0.5,lit2:p>=0.5,tok:tin[t]});
+          // moving token dot
+          const yy=p<0.5?lerp(IN.y,L1Y+LH,clamp(p/0.4)):lerp(L1Y,L2Y+LH,clamp((p-0.5)/0.4));
+          c.save();c.fillStyle=COL.y;c.beginPath();c.arc(LX+LW/2,yy,7,0,Math.PI*2);c.fill();c.restore();
+        }});
+      out.push({dur:3200,caption:'第 '+n+' 步走完所有层后，<b>只有最后一层</b>的 h<sub>'+n+'</sub><sup>(N)</sup> 乘以 W<sub>vocab</sub> 得到 logits，softmax 后贪心选出 <b>'+tout[t]+'（'+pickP[t]+'）</b>。'+tout[t]+' 作为第 '+(n+1)+' 步的输入，<b>回到第 1 层</b>，各层缓存会再各追加 1 行。',
+        draw:(c,W,H,p)=>{
+          base(c,{n1:n,n2:n,a1:1,a2:1,showL:true,tok:tin[t],tokA:1-clamp((p-0.6)/0.3)*0.6});
+          bars(c,t,p);
+          loopArrow(c,clamp((p-0.4)/0.4),'选出 '+tout[t]+' → 第 '+(n+1)+' 步从第 1 层开始');
+        }});
+    }
+    out.push({dur:3000,caption:'第 3 步结束：两层缓存各有 3 行（⟨BOS⟩、I、love），每层一份、互不相通；K<sup>c</sup>、V<sup>c</sup> 仍是 3 行。第 4 步输入 you，各层再追加第 4 行，最后选出 &lt;EOS&gt; 结束。<b>层数不变，行数随 token 增长，旧行从不覆盖。</b>',
+      draw:(c,W,H,p)=>{
+        base(c,{n1:3,n2:3,a1:1,a2:1,tok:'you'});
+        T(c,'层数固定 · 每层只追加',LG.x+LG.w/2,LG.y+LG.h+40,{al:'center',s:15,b:true,c:COL.y,a:p});
+        T(c,'旧行从不覆盖',LG.x+LG.w/2,LG.y+LG.h+64,{al:'center',s:15,b:true,c:COL.y,a:p});
+      }});
+    return out;
+  }
+  mountPlayer(root, frames(), W, Hh);
+})();
+
+</script>
+</body>
+</html>
