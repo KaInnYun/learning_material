@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AWS re:Invent 2026 总结</title>
+<style>
+:root{--bg:#0c1018;--panel:#171e2e;--panel2:#1d2538;--line:#263049;--fg:#e8edf7;--mut:#8b97b0;--dim:#5e6b85;
+--acc:#ff9900;--acc2:#4fc3f7;--y:#ffd54f;--r:#ef5350;--tip-bg:#12202a;--tip-bd:#4fc3f7;--warn-bg:#2a2210;--warn-bd:#c9a227;--radius:12px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Noto Sans SC","Microsoft YaHei",sans-serif;font-size:16.5px;line-height:1.78}
+a{color:var(--acc2);text-decoration:none;word-break:break-word}a:hover{text-decoration:underline}
+code{font-family:Menlo,Consolas,monospace;background:#0f1522;border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:.9em}
+#toc{position:sticky;top:0;z-index:20;background:rgba(12,16,24,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap;padding:8px 12px;-webkit-overflow-scrolling:touch}
+#toc a{display:inline-block;color:var(--mut);font-size:13.5px;padding:6px 10px;border-radius:999px;margin-right:4px}
+#toc a:hover{background:var(--panel2);color:var(--fg);text-decoration:none}
+main{max-width:940px;margin:0 auto;padding:24px 20px 100px}
+header.hero{padding:10px 0 22px;border-bottom:1px solid var(--line);margin-bottom:30px}
+.hero h1{font-size:28px;line-height:1.3;margin:6px 0 10px;color:#fff}
+.hero p{color:var(--mut);margin:4px 0}
+.badge{display:inline-block;background:#2d2110;color:var(--acc);font-size:12px;padding:3px 10px;border-radius:999px;margin:0 6px 6px 0;border:1px solid #5a4010}
+h2{font-size:23px;margin:46px 0 14px;padding-top:8px;color:#fff;border-left:4px solid var(--acc);padding-left:12px;scroll-margin-top:60px}
+h3{font-size:18px;margin:26px 0 8px;color:var(--acc2)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin:14px 0}
+.card h3{margin-top:2px}
+.tip{background:var(--tip-bg);border-left:4px solid var(--tip-bd);border-radius:8px;padding:12px 16px;margin:14px 0}
+.warn{background:var(--warn-bg);border-left:4px solid var(--warn-bd);border-radius:8px;padding:12px 16px;margin:14px 0}
+.src{font-size:13px;color:var(--mut)}
+.src a{color:var(--acc2)}
+.tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 7px;margin-right:6px;vertical-align:1px}
+.t-now{background:#173a1d;color:#81c784}.t-soon{background:#3a2f10;color:var(--y)}.t-ref{background:#1a2b40;color:var(--acc2)}
+.tbl{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--panel2);color:#fff}
+tr:nth-child(even) td{background:#121827}
+ul,ol{padding-left:1.3em}li{margin:4px 0}
+.k{color:var(--y);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+footer{margin-top:60px;padding-top:16px;border-top:1px solid var(--line);color:var(--dim);font-size:13px}
+@media (max-width:600px){body{font-size:15.5px}.hero h1{font-size:23px}h2{font-size:20px}main{padding:18px 14px 80px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<nav id="toc">
+<a href="#overview">活动概览</a><a href="#keynotes">Keynote 一览</a><a href="#list">重要发布清单</a><a href="#ai">① AI/Agent</a><a href="#identity">② 身份与安全</a><a href="#compute">③ 计算</a><a href="#storage">④ 存储</a><a href="#db">⑤ 数据库/分析</a><a href="#serverless">⑥ Serverless/集成</a><a href="#other">⑦ 其他</a><a href="#si">对 SIer SE/PM 的参考</a><a href="#gaps">未确认/与预期不符</a><a href="#sources">来源</a>
+</nav>
+<main>
+<header class="hero">
+<span class="badge">事件总结</span><span class="badge">2026-11-30 ～ 12-04（拉斯维加斯当地时间）</span><span class="badge">整理于 2026-12-07（日本时间）</span>
+<h1>AWS re:Invent 2026 总结</h1>
+<p>本届主线：<b>从“做出 Agent”转向“规模化地运行并信任 Agent”</b>。About Amazon 称发布了“数百项”更新，本页只挑对 SIer 的 SE/PM 最有用的部分。每条都用 AWS 官方页面（What's New、AWS News Blog、About Amazon、产品页）核对过，并附链接。</p>
+<p class="src">时间说明：会场在拉斯维加斯，时区为美国太平洋时间（PST，UTC−8），比日本时间（JST，UTC+9）<b>晚 17 小时</b>。例如当地 12/1（周二）上午 8:30 的 CEO Keynote，在日本时间是 12/2（周三）凌晨 1:30。What's New 页面上的发布时间是 UTC，本页一律换算成 JST 标注。</p>
+<p class="src">图例：<span class="tag t-now">GA</span>正式可用　<span class="tag t-soon">Preview</span>预览/门控预览/限量预览　<span class="tag t-ref">会前</span>re:Invent 前一两周（pre:Invent）就已发布，不是会上发布的</p>
+</header>
+
+<h2 id="overview">活动概览</h2>
+<div class="card">
+<ul>
+<li><span class="k">日期/地点</span>：2026 年 11/30–12/4，拉斯维加斯。About Amazon 称到场客户和合作伙伴超过 6 万人。<span class="src">（<a href="https://www.aboutamazon.com/news/aws/aws-re-invent-2026-ai-news-updates">About Amazon 新闻汇总</a>）</span></li>
+<li><span class="k">五场 Keynote，分布在四天</span>：Developer、CEO、Data &amp; AI、Partner、Technical Innovations。详见下一节。<span class="src">（<a href="https://aws.amazon.com/events/reinvent/sessions/keynotes/">官方 Keynote 页</a>）</span></li>
+<li><span class="k">官方叙事的三根支柱</span>：Capacity（算力）、Inference（推理效率与成本）、Trust（信任：身份、规则、审计）。AWS 把后者叫作 “trust in depth”：每个 Agent 只拿到完成任务所需的权限，每个动作都能追溯到执行者和批准者，规则在 Agent 之外强制执行。<span class="src">（<a href="https://www.aboutamazon.com/news/aws/aws-re-invent-2026-ai-news-updates">About Amazon</a> · <a href="https://aws.amazon.com/blogs/aws/aws-builds-for-more-ambitious-agents/">AWS News Blog：AWS builds for more ambitious agents</a>）</span></li>
+</ul>
+</div>
+<div class="tip"><b>一句话看懂本届</b>：模型侧，Amazon 发布了自家的开放权重模型 <b>Amazon Ergo</b>。成本侧，推出了 <b>Bedrock Gateway</b>（按人设预算上限）和<b>智能路由</b>。治理侧，<b>AWS Greenlight</b> 用自动推理把自然语言规则变成确定性的规则，<b>IAM for agents</b> 给每个 Agent 发独立身份。数据侧，<b>Athena 改用 DuckDB 引擎</b>，<b>AWS Context</b> 为 Agent 提供业务语义图谱，Aurora 支持数据库分支。你常用的 Lambda、Kinesis、DynamoDB 的重要更新<b>大多在会前两周（pre:Invent）就已发布</b>，见第 ⑥ 节。</div>
+
+<h2 id="keynotes">Keynote 一览（讲者已由官方 Keynote 页确认）</h2>
+<div class="tbl"><table>
+<tr><th>Keynote</th><th>当地时间（PST）</th><th>日本时间（JST）</th><th>讲者（官方页）</th><th>核心内容</th></tr>
+<tr><td>Developer Keynote</td><td>11/30（一）19:30–20:45</td><td>12/1（二）12:30–13:45</td><td>Marc Brooker、Eric Johnson、Martin Beeby、Neha Rungta</td><td>新 AWS Amplify、shared Kiro Crew for Teams（Eric Johnson 的 News Blog 写明是“今天 keynote 上的发布”）</td></tr>
+<tr><td>CEO Keynote</td><td>12/1（二）8:30–10:45</td><td>12/2（三）1:30–3:45</td><td>Matt Garman（AWS CEO）；嘉宾 Peter DeSantis、Barbara Karuth-Zelle（Allianz）、Tony Xu（DoorDash）、Sam Altman（OpenAI）</td><td>官方页描述为“从 AI 基础设施到 Agent 的新发布”。同日官方发布了 Ergo、Trainium3SR、Greenlight、Bedrock Gateway、Continuum 等</td></tr>
+<tr><td>Data &amp; AI Keynote</td><td>12/2（三）8:30–10:00</td><td>12/3（四）1:30–3:00</td><td>Swami Sivasubramanian、Andy Warfield、Francessca Vasquez、Hannes Mühleisen；嘉宾来自 Delta Air Lines、Cox Automotive</td><td>官方页描述：重新设计的数据库与分析，以及新的构建块 “context”。对应 Aurora 分支/data groups/S3 Tables 集成、Athena DuckDB、AWS Context</td></tr>
+<tr><td>Partner Keynote</td><td>12/2（三）15:00–16:00</td><td>12/3（四）8:00–9:00</td><td>Ruba Borno、Matt Garman、Matt Yanchyshyn；嘉宾来自 Presidio、Marriott</td><td>合作伙伴投资方向、联合销售、Marketplace（含按成果计价）</td></tr>
+<tr><td>Technical Innovations Keynote</td><td>12/3（四）8:30–10:00</td><td>12/4（五）1:30–3:00</td><td>Matt Wood（Chief AI and Technology Officer）、Amy Herzog（CISO）、Colm MacCárthaigh、Ron Diamant（Trainium 首席架构师）；嘉宾来自 Odyssey</td><td>官方页描述：从芯片到存储的底层基础设施</td></tr>
+</table></div>
+<div class="warn"><b>和往年印象不同的地方</b>：
+<ul>
+<li>官方 Keynote 页列出的 5 场里<b>没有 Werner Vogels</b>。Developer Keynote 由 Marc Brooker 等人主讲。</li>
+<li>Peter DeSantis 今年<b>不是单独一场 keynote</b>，而是在 CEO Keynote 里登场。按第三方报道和 keynote 录像，Ergo 是他发布的。</li>
+<li>多数发布的 What's New 时间是 12/1 08:00 UTC（日本时间 12/1 17:00，当地 12/1 零点），也就是<b>早于 CEO Keynote 开场</b>。“某项具体在哪场 keynote 上讲的”只有 Developer Keynote 有官方博客写明，其余是按官方 keynote 描述和发布日期推断的。</li>
+<li>官方 Keynote 页没有写明时区。按会场所在地，本页当作 PST 处理。Eric Johnson 的博客发布于 11/30 19:30 PST，并写着“今天 keynote 上的发布”，和 Developer Keynote 当地 19:30 开场一致。</li>
+</ul></div>
+
+<h2 id="list">重要发布清单（速览）</h2>
+<div class="tbl"><table>
+<tr><th>发布</th><th>一句话</th><th>状态</th><th>官方来源</th></tr>
+<tr><td>Amazon Ergo</td><td>Amazon 自家的开放权重 Agent/编码模型，MoE 架构，总参数 1.1T、每 token 激活 55B，1M 上下文，$1/$3 每百万 token</td><td><span class="tag t-now">GA</span></td><td><a href="https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-ergo-open-weight-foundation-model-amazon-bedrock/">What's New</a> · <a href="https://aws.amazon.com/products/ergo/">产品页</a></td></tr>
+<tr><td>Bedrock Gateway + 智能路由</td><td>按用户/组/IAM 角色设美元预算上限，统一管控模型访问；路由按任务难度自动选大/小模型</td><td><span class="tag t-soon">Gated Preview</span></td><td><a href="https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-bedrock-gateway-smart-routing-gated-preview/">What's New</a></td></tr>
+<tr><td>AWS Greenlight</td><td>用自动推理把业务规则变成确定性规则，在 Agent 外部逐个动作检查</td><td><span class="tag t-soon">Preview</span></td><td><a href="https://aws.amazon.com/about-aws/whats-new/2026/12/aws-greenlight-preview/">What's New</a></td></tr>
+<tr><td>IAM agent &amp; workload identity</td><td>给每个 Agent 或工作负载发一个符合 SPIFFE 的独立身份，建立在现有 IAM 角色之上</td><td><span class="tag t-soon">Preview</span></td><td><a href="https://aws.amazon.com/about-aws/whats-new/2026/12/aws-iam-agent-workload-identity/">What's New</a></td></tr>
+<tr><td>AWS Credential Daemon (credsd)</td><td>开源的本地凭证守护进程，把凭证从明文文件移到硬件密钥保护的存储里</td><td><span class="tag t-soon">Preview</span></td><td><a href="https://aws.amazon.com/about-aws/whats-new/2026/12/aws-credential-daemon/">What's New</a></td></tr>
+<tr><td>AWS Context</td><td>把企业数据和文档做成“上下文图谱”，Agent 通过 MCP 查询；创建和存储免费</td><td><span class="tag t-now">GA</span></td><td><a href="https://aws.amazon.com/about-aws/whats-new/2026/12/aws-context-is-now-generally-available/">What's New</a></td></tr>
+<tr><td>Athena powered by DuckDB</td><td>Athena 换用 DuckDB 引擎，官方称比 Athena v3 最快 2 倍、成本最多低 50%</td><td><span class="tag t-soon">Preview</span></td><td><a href="https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-athena-now-powered-by-duckdb/">What's New</a></td></tr>
+<tr><td>Aurora PostgreSQL 数据库分支</td><td>每个开发者、Agent 或 PR 都能拿到一份隔离的生产库分支，写时复制、可缩到零</td><td><span class="tag t-soon">Preview</span></td><td><a href="https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-postgresql-branching-preview/">What's New</a></td></tr>
+<tr><td>Trainium3SR / Graviton5 六款新实例 / Nitro v7</td><td>SRAM 芯片专门加速推理的 decode 阶段；新增 6 款 Graviton5 实例</td><td><span class="tag t-soon">Trn3SR 限量预览</span></td><td><a href="https://www.aboutamazon.com/news/aws/aws-trainium3sr-ai-inference-chip">About Amazon</a></td></tr>
+<tr><td>EC2 P7-VeraRubin / P7-Rubin</td><td>基于 NVIDIA Vera Rubin 的 GPU 实例，EC2 中 GPU 性能最高</td><td><span class="tag t-now">GA</span></td><td><a href="https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-ec2-p7-verarubin-rubin-available/">What's New</a></td></tr>
+<tr><td>EBS Adaptive Volumes / Multi-AZ 卷</td><td>按实际存储的数据量计费；卷可跨两个 AZ 同步写入</td><td><span class="tag t-now">已发布</span></td><td><a href="https://aws.amazon.com/about-aws/whats-new/2026/11/ebs-adaptive-volumes/">Adaptive</a> · <a href="https://aws.amazon.com/about-aws/whats-new/2026/11/ebs-multi-az-volumes/">Multi-AZ</a></td></tr>
+<tr><td>新 AWS Amplify</td><td>托管 hosting、数据库和登录认证一体化，一条命令不到一分钟上线</td><td><span class="tag t-now">已发布</span></td><td><a href="https://aws.amazon.com/about-aws/whats-new/2026/11/reintroducing-aws-amplify-for-web-apps/">What's New</a></td></tr>
+<tr><td>Kinesis Data Streams queues</td><td>按记录确认（ack）的队列式消费，不再需要 KCL 租约表</td><td><span class="tag t-ref">会前</span><span class="tag t-now">已发布</span></td><td><a href="https://aws.amazon.com/about-aws/whats-new/2026/11/kinesis-data-streams-queues/">What's New</a></td></tr>
+<tr><td>Lambda 30 分钟超时 / LMI 支持 GPU / LMI 缩到零</td><td>按需 Event Functions 的超时从 15 分钟翻倍到 30 分钟，Lambda Managed Instances 增强</td><td><span class="tag t-ref">会前</span><span class="tag t-now">已发布</span></td><td><a href="https://aws.amazon.com/about-aws/whats-new/2026/11/aws-lambda-30-minute-ondemand-event-functions/">30 分钟</a> · <a href="https://aws.amazon.com/about-aws/whats-new/2026/11/aws-lambda-gpu-managed-instances/">GPU</a> · <a href="https://aws.amazon.com/about-aws/whats-new/2026/11/aws-lambda-managed-instances-scale-to-zero/">缩到零</a></td></tr>
+<tr><td>DynamoDB 缓存（ElastiCache Serverless for Valkey）</td><td>DAX 的 Serverless 替代方案，写穿透缓存，读延迟亚毫秒级</td><td><span class="tag t-ref">会前</span><span class="tag t-now">GA</span></td><td><a href="https://aws.amazon.com/about-aws/whats-new/2026/11/dynamodb-caching-elasticache/">What's New</a></td></tr>
+</table></div>
+
+<h2 id="ai">① AI / Agent</h2>
+<div class="card">
+<h3>Amazon Ergo：Amazon 的开放权重 Agent 模型 <span class="tag t-now">GA</span></h3>
+<ul>
+<li><b>是什么</b>：面向软件工程和 Agent 工作流的推理模型，可在 Bedrock 上用，也能从 Hugging Face 下载权重自己部署（SGLang/vLLM）。产品页规格：MoE，总参数 1.1T，每 token 激活 55B，上下文 1M，最大输出 128K。</li>
+<li><b>价格与速度</b>：输入每百万 token $1，输出每百万 token $3，缓存输入每百万 token $0.03。在 Bedrock（Trainium3）上每秒输出 400+ token。Turbo 模式跑在 Trainium3SR 上，可达 2,200 token/s，目前是限量预览，价格未公布。</li>
+<li><b>许可</b>：Amazon Ergo Open-Weights License，免费，可商用、微调、再分发，但要遵守可接受使用政策（AUP）。只有一种情况需要另签协议：做模型即服务（MaaS）对外提供，且年营收超过 2,000 万美元。</li>
+<li><b>和现有能力的区别</b>：Ergo 是 Amazon 自研、权重开放的模型，主打“完成一个任务的总成本（cost per task）”。AgentCore Harness 已经可以把它设为默认模型（模型 ID 如 <code>us.amazon.ergo-1.0</code>）。</li>
+<li><b>对 SE/PM</b>：给客户做 Agent 方案时，多了一个“够用、快、便宜”的选项，还能部署在本地或私有环境。注意官方的基准对比都是 AWS 自己测的，前沿闭源模型仍然更强，选型前要拿客户自己的任务实测。</li>
+</ul>
+<p class="src">来源：<a href="https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-ergo-open-weight-foundation-model-amazon-bedrock/">What's New（JST 12/2 01:00）</a> · <a href="https://aws.amazon.com/products/ergo/">Ergo 产品页（规格/许可 FAQ）</a> · <a href="https://www.aboutamazon.com/amazon-ergo">About Amazon</a> · <a href="https://aws.amazon.com/about-aws/whats-new/2026/12/agentcore-harness-amazon-ergo/">AgentCore Harness 支持 Ergo</a></p>
+</div>
+<div class="card">
+<h3>Amazon Bedrock Gateway 与智能路由 <span class="tag t-soon">Gated Preview</span></h3>
+<ul>
+<li><b>Gateway</b>：接入 IAM 或 Okta、Entra ID 等身份提供商，把应用和编码工具都指向同一个网关。网关能控制每个用户/组可用哪些模型，按日/周/月设美元上限，额度用完后请求在到达模型前就被拦截。每条请求连同调用者、模型和费用都会记录到你的 S3 桶，也支持 CloudWatch、OpenTelemetry、CloudTrail。网关也能路由到受支持的外部模型提供商。</li>
+<li><b>智能路由</b>：在 Anthropic 或 OpenAI 的同一模型家族内，难的请求交给前沿模型，简单的交给便宜的模型。官方称早期结果是质量相当、推理成本低 40–50%。可以先用 shadow mode 在真实流量上试跑，看它会怎么路由，再正式切换。</li>
+<li><b>对 SE/PM</b>：正好解决“PoC 能做，上线怕费用失控”的痛点。目前只对部分客户开放（需申请），价格和区域未公布。</li>
+</ul>
+<p class="src">来源：<a href="https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-bedrock-gateway-smart-routing-gated-preview/">What's New（JST 12/1 17:00）</a> · <a href="https://www.aboutamazon.com/news/aws/amazon-bedrock-gateway-smart-routing-reduced-ai-costs">About Amazon</a></p>
+</div>
+<div class="card">
+<h3>AWS Greenlight：用自动推理给 Agent 立规矩 <span class="tag t-soon">Preview</span></h3>
+<ul>
+<li>你可以用自然语言写规则，Greenlight 也会从法规、流程文档和 Agent 的执行轨迹（traces）里起草规则。然后它用自动推理检查规则之间有没有漏洞或冲突，包括“几种权限组合起来可能导致意外动作”的情况。</li>
+<li>规则批准后在 <b>Agent 外部</b>强制执行：每个动作执行前都做确定性检查，Agent 判断错了也绕不过去。</li>
+<li>提供形式：Kiro 的 power，以及 Claude Code 和 Codex 的插件。策略可以部署到 AgentCore Gateway 和 Strands Box。</li>
+<li><b>和现有能力的区别</b>：Bedrock Guardrails 检查的是内容（提示词和回复），AgentCore Policy 是策略引擎，Greenlight 多了“从规则来源自动生成规则，并用数学方法证明规则一致”这一层。</li>
+</ul>
+<p class="src">来源：<a href="https://aws.amazon.com/about-aws/whats-new/2026/12/aws-greenlight-preview/">What's New（JST 12/1 17:00）</a> · <a href="https://www.aboutamazon.com/news/aws/aws-greenlight-automated-reasoning-ai-agents">About Amazon</a></p>
+</div>
+<div class="card">
+<h3>Amazon Bedrock AgentCore 的一批更新</h3>
+<ul>
+<li><b>成本可视化</b> <span class="tag t-soon">Preview</span>：AgentCore Observability 按会话、trace、span 估算费用，并拆分成推理、计算、Memory、Gateway、工具几项。AWS Agent Registry 能看到跨账户的 Agent 成本。同时，Evaluations 内置评估器降价到 1/10，自定义评估器降价到 1/3。<a href="https://aws.amazon.com/about-aws/whats-new/2026/12/agentcore-agent-fleet-cost-visibility/">What's New</a></li>
+<li><b>Runtime 支持 Strands Box</b>：Strands Box 是开源沙箱，用开源策略语言 Dogwood 写策略，检查每个文件路径、命令、HTTP 请求和 MCP 调用。放行的请求经 AgentCore Gateway 出去，并在那里注入 Identity 里的凭证，<b>Agent 自己永远拿不到凭证</b>。<a href="https://aws.amazon.com/about-aws/whats-new/2026/12/agentcore-runtime-strands-box/">What's New</a></li>
+<li><b>Policy 接入第三方护栏</b> <span class="tag t-now">GA</span>：可以接 Lakera、Netskope、Rubrik、SentinelOne、Zscaler 等的检测结果，再由 AgentCore Policy 做最终的允许/拒绝决定。<a href="https://aws.amazon.com/about-aws/whats-new/2026/12/agentcore-policy-3-p-guardrails/">What's New</a></li>
+<li><b>Harness 连接外部工具</b> <span class="tag t-soon">Preview</span>（JST 11/30）：管理员从目录里选 GitHub、Atlassian、Stripe 等连接器，配置一次、批准可用的动作，开发者直接挂到 Harness 上，不用自己处理凭证。<a href="https://aws.amazon.com/about-aws/whats-new/2026/11/agentcore-connections-preview/">What's New</a></li>
+<li><b>Runtime v2 支持 x86</b>（JST 11/30）：每个会话最多 8 vCPU、32 GB 内存，镜像最大 10 GB，并有预热 hook。<a href="https://aws.amazon.com/about-aws/whats-new/2026/11/agentcore-runtime-x86-support/">What's New</a></li>
+<li><b>AgentCore payments</b>（JST 11/30）：购物 Agent 可以在对话里直接接 Stripe、PayPal、Amazon Pay 完成结账，每笔扣款都要买家确认具体商品和总额。<a href="https://aws.amazon.com/about-aws/whats-new/2026/11/agentcore-payments-agentic-e-commerce/">What's New</a></li>
+<li><b>AWS Agent Registry fleet view</b> <span class="tag t-now">GA</span>：在一个视图里看整个组织的 Agent，包括风险信号、一键隔离（quarantine）和发现策略，范围覆盖 AgentCore、Quick、EKS 等。<a href="https://aws.amazon.com/about-aws/whats-new/2026/12/aws-agent-registry-fleet-view-governance/">What's New</a></li>
+</ul>
+<div class="tip">对你的 AgentCore 实践：Harness 现在能直接选 Ergo，Runtime 能跑 Strands Box。你原来的路线（Runtime → Memory → Gateway → Observability）可以加一步：在 Observability 里看成本拆分。</div>
+</div>
+<div class="card">
+<h3>Claude Managed Agents for Amazon Bedrock <span class="tag t-soon">Preview</span></h3>
+<p>Anthropic 构建的托管 Agent harness，由 AWS 运营。适合长时间运行的自主 Claude Agent：规划、写代码并执行、调用工具。数据留在 AWS 内，工具和代码跑在你自己的账户里，用 IAM 控制访问，用 CloudTrail 和 CloudWatch 审计。官方写明在 14 个区域可用，服务本身不额外收费，具体计费请看官方页面。同时还宣布 AWS AI Factories 可以在客户自有机房里通过 Bedrock 运行 Claude 和 OpenAI 模型。</p>
+<p class="src">来源：<a href="https://aws.amazon.com/about-aws/whats-new/2026/12/claude-managed-agents-amazon-bedrock-preview/">What's New</a> · <a href="https://aws.amazon.com/about-aws/whats-new/2026/12/ai-factories-frontiermodels-on-premises/">AI Factories 本地部署</a> · <a href="https://www.aboutamazon.com/news/aws/aws-anthropic-claude-on-premises-managed-agents">About Amazon（Anthropic）</a> · <a href="https://www.aboutamazon.com/news/aws/aws-openai-partnership-enterprise-ai">About Amazon（OpenAI）</a></p>
+</div>
+<div class="card">
+<h3>可观测与评估：CloudWatch Omni 的 Agent 实验</h3>
+<p>发布前用你的数据集测试新版本 Agent，用你的评估器给每个用例打分，得出通过或不通过的结论。在 CI 里加一条命令就能做发布门禁。还新增了 Agent 成本估算（Preview）和 SLO。另有 CloudWatch Observations（Preview，JST 11/29），不用设阈值就能自动发现服务和 Agent 的异常。</p>
+<p class="src">来源：<a href="https://aws.amazon.com/about-aws/whats-new/2026/12/cloudwatch-omni-agent-observability-v2/">Omni What's New</a> · <a href="https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-cloudwatch-observations-preview/">Observations What's New</a></p>
+</div>
+<div class="card">
+<h3>开发者工具：shared Kiro Crew、Project C2、AWS Ops Agent</h3>
+<ul>
+<li><b>shared Kiro Crew</b>：团队共用一个 Crew，记忆、技能和定时任务都共享。一个人对 Agent 的纠正会变成全队都能用的技能。每个 Crew 有自己的身份和预算。<a href="https://www.aboutamazon.com/news/aws/kiro-crew-shared-ai-agent-enterprise">About Amazon</a></li>
+<li><b>Project C2</b>：把 Agent 和自动推理结合起来找罕见 bug。官方称在 22 个开源项目里找到 800 多个，目前只向少量客户开放。<a href="https://www.aboutamazon.com/news/aws/aws-project-c2-finds-bugs-ai-models-miss">About Amazon</a></li>
+<li><b>AWS Ops Agent</b>（原 AWS DevOps Agent）：新增网络（Preview）、FinOps（Preview）、AI 工作负载运维和 Well-Architected 方面的专业能力，还有跨团队事件协同的 constellations。代码变更风险分析已 GA，会在 PR 阶段检查 IAM 策略和监控告警会不会被改坏。<a href="https://aws.amazon.com/about-aws/whats-new/2026/12/aws-ops-agent-adds-domain-expertise/">专业能力</a> · <a href="https://aws.amazon.com/about-aws/whats-new/2026/12/ops-agent-code-change-analysis/">代码变更风险</a> · <a href="https://aws.amazon.com/about-aws/whats-new/2026/12/aws-ops-agent-constellations/">constellations</a></li>
+</ul>
+</div>
+
+<h2 id="identity">② 身份与安全（你“待实践”清单里的两项都是本届正式公告）</h2>
+<div class="card">
+<h3>IAM agent &amp; workload identity <span class="tag t-soon">Preview</span></h3>
+<ul>
+<li>每个 Agent 或工作负载在现有 IAM 角色之上拿到<b>自己的身份</b>：角色决定“能做什么”，身份标明“具体是哪个 Agent 发出的请求”。身份可以写进 IAM 策略，也能在 CloudTrail 里审计。</li>
+<li>身份符合 SPIFFE 标准。运行工作负载的服务先证明工作负载是什么（attestation），AWS 才签发身份。短期凭证（JWT、X.509）自动续期。</li>
+<li>支持 EKS（通过 Pod Identity）、AgentCore Runtime 和 AgentCore Gateway，所有商业区域可用。同属 “IAM for agents” 的还有 <b>IAM Credential Broker</b>（公开预览，JST 11/29），用于访问外部系统（Snowflake、Salesforce、Azure、GCP 等）时获取 OAuth token 或 API key。</li>
+<li><b>对你待实践清单的修正</b>：What's New 上的正式发布时间是 <b>2026-12-01 08:00 UTC = 日本时间 12/1 17:00</b>，比清单里记的“约 12/4”早。</li>
+</ul>
+<p class="src">来源：<a href="https://aws.amazon.com/about-aws/whats-new/2026/12/aws-iam-agent-workload-identity/">IAM What's New</a> · <a href="https://aws.amazon.com/about-aws/whats-new/2026/12/eks-supports-iam-for-agents-preview/">EKS What's New</a> · <a href="https://aws.amazon.com/about-aws/whats-new/2026/11/aws-iam-credential-broker-preview/">Credential Broker What's New</a></p>
+</div>
+<div class="card">
+<h3>AWS Credential Daemon（credsd）<span class="tag t-soon">Preview</span></h3>
+<p>开源（Apache 2.0）的本地凭证管理器，用本机 keystore 里的硬件密钥把 AWS 凭证和第三方密钥封存起来，不再把明文写进 <code>~/.aws/</code>。AWS CLI（预览版）可以把凭证存进 daemon，由 daemon 在后台刷新会话、按需发放临时凭证，应用代码不用改。也可以和 Strands Box 配合，按名字取凭证，凭证永远不放进沙箱里 Agent 的环境。另外支持按调用方 scope-down 成最小权限，每次发放凭证都写本地审计日志。macOS 和 Linux 可用。与 IAM 身份同时发布（JST 12/1 17:00）。</p>
+<p class="src">来源：<a href="https://aws.amazon.com/about-aws/whats-new/2026/12/aws-credential-daemon/">What's New</a></p>
+</div>
+<div class="card">
+<h3>AWS Continuum 扩展与 AWS Assurance</h3>
+<ul>
+<li><b>Continuum</b>：AWS 的自主安全服务，新增三项能力。for agents（门控预览）能发现 AWS、Azure、GCP 上运行的 Agent，包括没人登记的“影子 Agent”；for threats（门控预览）检测和响应针对线上应用的威胁；for software supply chain（预览）在安装前拦截恶意的开源包和 MCP server。持续渗透测试已 GA。<a href="https://aws.amazon.com/about-aws/whats-new/2026/12/aws-continuum-for-agents-gated-preview/">for agents</a> · <a href="https://aws.amazon.com/about-aws/whats-new/2026/12/continuum-software-supply-chain-preview/">supply chain</a> · <a href="https://www.aboutamazon.com/news/aws/aws-continuum-end-to-end-security-ai-agents">About Amazon</a></li>
+<li><b>AWS Assurance</b> <span class="tag t-now">GA</span>：AI 驱动的合规服务。持续收集证据，映射到 SOC 2、PCI DSS、NIST 800-53、FedRAMP 等 15 个以上框架、4,000 多项控制，扫描范围包括 AgentCore 上的 Agent，并提供 MCP server。<a href="https://aws.amazon.com/about-aws/whats-new/2026/12/aws-assurance-ga/">What's New</a></li>
+<li><b>AI 成本治理</b>（Billing 内免费功能）：AI Cost Dashboard 按账户、模型、IAM 主体统计 Bedrock、Quick、Kiro 的花费，并能设 AI 预算告警。发布时只有 Bedrock 支持账户级“阻止新增花费”。<a href="https://aws.amazon.com/about-aws/whats-new/2026/12/ai-cost-governance/">What's New</a></li>
+<li><b>MadPot 研究</b>：AWS 的蜜罐网络观察到，暴露在公网上的推理服务器、模型网关和 MCP server 是增长最快的攻击目标。<a href="https://www.aboutamazon.com/news/aws/aws-madpot-ai-threat-intelligence">About Amazon</a></li>
+</ul>
+</div>
+
+<h2 id="compute">③ 计算</h2>
+<div class="card">
+<h3>Trainium3SR、Trainium4 进展 <span class="tag t-soon">Trn3SR 限量预览</span></h3>
+<p>推理分两个阶段：prefill（读入提示词）吃算力，decode（逐个生成 token）卡在内存带宽上。Trainium3SR 用一颗新的 SRAM 芯片专门负责 decode，Trainium3 负责 prefill，两颗芯片共用一套 SDK。这和你学过的 KV cache、自回归生成直接相关。Trainium4 预计 2027 下半年推出，官方称算力是 Trainium3 的 10 倍，新的量化方法 CPTC 能把 KV cache 缩小到 1/3.5。</p>
+<p class="src">来源：<a href="https://www.aboutamazon.com/news/aws/aws-trainium3sr-ai-inference-chip">About Amazon</a></p>
+</div>
+<div class="card">
+<h3>Graviton5 六款新实例与 Nitro v7</h3>
+<ul>
+<li><b>C9gn</b>（Preview）：网络优化型，首款搭载 Nitro v7 卡，带宽最高 600 Gbps。<a href="https://aws.amazon.com/about-aws/whats-new/2026/12/ec2-c9gn-instances-preview/">What's New</a></li>
+<li><b>X9g / X9gd</b>（GA）：内存优化型，最大 3 TiB 内存，DDR5 8800。<a href="https://aws.amazon.com/about-aws/whats-new/2026/12/memory-optimized-ec2-x9g-x9gd-instances/">What's New</a></li>
+<li><b>X9gdz</b>（Preview）：高主频版 Graviton5，面向 EDA 和关系型数据库。<a href="https://aws.amazon.com/about-aws/whats-new/2026/12/high-frequency-graviton5-ec2-x9gdz/">What's New</a></li>
+<li><b>I9g / I9ge</b>（GA）：存储优化型，本地 NVMe 最大分别为 45 TB 和 120 TB，网络 300 Gbps。<a href="https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-ec2-i9g-and-i9ge-instances/">What's New</a></li>
+<li>另有 Intel 平台的 M9i（Preview，JST 11/29），以及门控预览的 EC2 at the edge。</li>
+</ul>
+</div>
+<div class="card">
+<h3>EC2 P7-VeraRubin UltraServers / P7-Rubin <span class="tag t-now">GA</span></h3>
+<p>每台 UltraServer 用 NVLink 连接 72 颗 Rubin GPU，GPU 算力是 P6e-GB300 的 2.3 倍。P7-Rubin 每台 8 颗 GPU，适合约 1T 参数以内模型的推理和 RL 后训练。（GTC DC 上讲的 Vera Rubin，在 AWS 上已经可以用了。）</p>
+<p class="src">来源：<a href="https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-ec2-p7-verarubin-rubin-available/">What's New</a></p>
+</div>
+
+<h2 id="storage">④ 存储</h2>
+<div class="card">
+<ul>
+<li><b>EBS Adaptive Volumes</b>：按卷里实际存的数据量计费，不按预配的容量计费。General Purpose（gp3a）和 Provisioned IOPS 两类都有。从本地迁移时可以保持原来的卷大小，又不用为空余部分付费。<a href="https://aws.amazon.com/about-aws/whats-new/2026/11/ebs-adaptive-volumes/">What's New（JST 12/1）</a></li>
+<li><b>EBS Multi-AZ 卷</b>：gp3 和 io2 可以同步写入两个 AZ，不用自己搭跨 AZ 复制。对 HA 设计影响很大。<a href="https://aws.amazon.com/about-aws/whats-new/2026/11/ebs-multi-az-volumes/">What's New</a></li>
+<li><b>EBS TRIM</b>：所有卷类型都支持 TRIM，已删除的块不再进入新快照，能降低快照费用。<a href="https://aws.amazon.com/about-aws/whats-new/2026/11/ebs-trim-command-all-volume-types/">What's New</a></li>
+<li><b>S3 Intelligent-Tiering 可设为默认存储类</b>：没指定存储类上传的对象会自动进入 Intelligent-Tiering。<a href="https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-s3-intelligent-tiering-default-storage-class/">What's New</a></li>
+<li><b>S3 Tables PutRows</b>：一次 API 调用就能把行直接流式写入 Iceberg 表，官方称成本比自建流式摄取低最多 80%。这对 Kinesis → 数据湖的链路是个替代选项。<a href="https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-s3-tables-direct-streaming-ingestion/">What's New</a></li>
+<li><b>S3 GetPart</b>：分段上传还没完成时，已到达的分段就能读取，配套有 <code>s3:MultipartUpload:PartUploaded</code> 事件。<a href="https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-s3-supports-reading-parts-multipart-uploads/">What's New</a></li>
+<li><b>S3 Files 免 VPC 挂载</b>：AgentCore Runtime 和 Lambda MicroVMs 上的 Agent 不配 VPC 也能挂载 S3 Files。<a href="https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-s3-files-mount-agents-outside-vpc/">What's New</a></li>
+</ul>
+</div>
+
+<h2 id="db">⑤ 数据库 / 分析</h2>
+<div class="card">
+<h3>Aurora 三项预览：数据库分支、data groups、cluster groups <span class="tag t-soon">Preview</span></h3>
+<ul>
+<li><b>数据库分支</b>（Aurora PostgreSQL 17+）：每个开发者、Agent 或 PR 一个隔离分支，写时复制，跑在可缩到零的 serverless 计算上。分支继承父集群的加密、IAM 和动态数据脱敏，到期（TTL）自动删除，只按用量计费。预览区域里<b>暂时没有东京</b>（Ohio、Frankfurt、Mumbai）。<a href="https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-postgresql-branching-preview/">What's New</a></li>
+<li><b>data groups</b>（多租户）：一个共享集群里，每个租户可以有独立的 KMS 密钥、单独恢复，还能在几秒内迁到别的集群。<a href="https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-aurora-data-groups/">What's New</a></li>
+<li><b>cluster groups</b>（Aurora MySQL）：把多个集群当成一组来统一升级和备份，提供单一路由端点，支持哈希等分片方式。<a href="https://aws.amazon.com/about-aws/whats-new/2026/12/announcing-database-cluster-groups-amazon-aurora-mysql-preview/">What's New</a></li>
+<li><b>Aurora PostgreSQL → S3 Tables 零 ETL 复制</b>：几分钟内复制成 Iceberg 表，可以在源端过滤掉 PII 列。<a href="https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-postgresql-s3-tables-preview/">What's New</a></li>
+</ul>
+</div>
+<div class="card">
+<h3>DuckDB 进入 AWS 分析栈 <span class="tag t-soon">Athena 为 Preview</span></h3>
+<p>Athena 改用 DuckDB 引擎，官方称大数据集上比 Athena v3 最快 2 倍、成本最多低 50%，并支持 Iceberg v3 和 Arrow 流式结果（ADBC）。DuckDB 扩展让你可以在笔记本上用 DuckDB 写 SQL，再放到 Athena 上规模化执行。官方说 DuckDB 之后会进入 EMR 和 Redshift（2027 年陆续推出）。Redshift 也发布了 DuckDB 扩展，以及“约 2 秒即可开始跑 SQL”的 Serverless express configuration。</p>
+<p class="src">来源：<a href="https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-athena-now-powered-by-duckdb/">Athena What's New</a> · <a href="https://www.aboutamazon.com/news/aws/amazon-athena-duckdb-faster-analytics-queries">About Amazon</a> · <a href="https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-redshift-duckdb-extension/">Redshift DuckDB 扩展</a> · <a href="https://aws.amazon.com/about-aws/whats-new/2026/12/redshift-serverless-express-configuration/">Redshift express</a></p>
+</div>
+<div class="card">
+<h3>AWS Context <span class="tag t-now">GA</span></h3>
+<p>连接 Glue Data Catalog、S3、Redshift、Aurora、RDS、DynamoDB、SharePoint、Confluence、Salesforce 等数据源，构建“上下文图谱”：业务术语是什么意思、数字怎么算、适用哪些规则。任何 Agent 都能通过 MCP 工具查询，包括 AgentCore、Quick、Strands、Claude Code、Kiro。Agent 只能看到发问用户有权看的内容，每个回答都能追溯到来源。在 Aurora、RDS、DynamoDB、Athena、Redshift、S3 Tables 上创建和存储图谱免费。本体（ontology）等功能还在预览。</p>
+<p class="src">来源：<a href="https://aws.amazon.com/about-aws/whats-new/2026/12/aws-context-is-now-generally-available/">What's New</a> · <a href="https://www.aboutamazon.com/news/aws/aws-context-launches-free-context-graph-creation">About Amazon</a></p>
+</div>
+<div class="card">
+<h3>Neptune Graph Sessions</h3>
+<p>为 Agent 设计的小型图数据库，空闲时缩到零、有请求时自动恢复，每个 Agent、用户或任务可以有一张自己的图，适合 GraphRAG（JST 11/28 发布，会前）。<a href="https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-neptune-graph-sessions-generally-available/">What's New</a></p>
+</div>
+
+<h2 id="serverless">⑥ Serverless / 集成（Lambda・Kinesis・DynamoDB）</h2>
+<div class="warn">重要事实：在 What's New 列表里，re:Invent 会期内（JST 11/30–12/5）<b>没有看到 Lambda、Kinesis、DynamoDB 本身的新公告</b>。这三个服务的更新集中在会前（11 月中下旬，pre:Invent）。下面标了 <span class="tag t-ref">会前</span> 的条目都不是 keynote 上的发布，但对你的日常工作最有用。另外，官方文档已经把普通 Lambda 函数称为 <b>Event Functions</b>（“formerly Lambda functions”），同时还有 Web Functions 和 MicroVMs。</div>
+<div class="card">
+<h3>Lambda <span class="tag t-ref">会前</span></h3>
+<ul>
+<li><b>30 分钟超时</b>（JST 11/20）：按需 Event Functions 的同步、异步和 ESM 调用，超时从 15 分钟翻倍到 30 分钟。Lambda Managed Instances（LMI）上异步和 ESM 调用仍是 90 分钟。<a href="https://aws.amazon.com/about-aws/whats-new/2026/11/aws-lambda-30-minute-ondemand-event-functions/">What's New</a></li>
+<li><b>LMI 支持 GPU</b>（JST 11/19）：用 EC2 G 系列实例跑 GPU 函数，不用自己管驱动。<a href="https://aws.amazon.com/about-aws/whats-new/2026/11/aws-lambda-gpu-managed-instances/">What's New</a> · <a href="https://aws.amazon.com/blogs/aws/aws-lambda-now-supports-gpu-instances-for-event-functions-on-lambda-managed-instances/">News Blog</a></li>
+<li><b>LMI 可缩到零</b>（JST 11/18）：空闲时不再保留最小容量，间歇性负载也能用 LMI。<a href="https://aws.amazon.com/about-aws/whats-new/2026/11/aws-lambda-managed-instances-scale-to-zero/">What's New</a></li>
+<li><b>客户自管运行时</b>（JST 11/19）：平台团队可以集中管理运行时的内容和更新，更新共享组件时不用逐个重新部署函数。<a href="https://aws.amazon.com/about-aws/whats-new/2026/11/aws-lambda-customer-managed-runtimes/">What's New</a></li>
+<li><b>SQS FIFO 批大小最多 10,000</b>（JST 11/21，仅 provisioned mode 的 ESM）：原来是 10。<a href="https://aws.amazon.com/about-aws/whats-new/2026/11/aws-lambda-10K-batch-size-SQSFIFO/">What's New</a></li>
+<li><b>durable functions 编排 MicroVMs</b>（开发者预览，JST 11/26）：用来在隔离沙箱里跑不可信代码或 Agent 生成的代码。<a href="https://aws.amazon.com/about-aws/whats-new/2026/11/lambda-durable-microvm/">What's New</a></li>
+</ul>
+</div>
+<div class="card">
+<h3>Kinesis Data Streams queues <span class="tag t-ref">会前</span> <span class="tag t-now">已发布</span></h3>
+<p>JST 11/17 发布。消费端不再租用 shard，而是领取记录，处理完逐条确认（ack），消费者数量可以超过 shard 数。底层由 SQS 驱动：至少一次投递、未确认的记录会重投、自带死信处理，每个队列有自己的 CloudWatch 指标。官方称相比 KCL 成本最多低 43%，也<b>不再需要 KCL 那张 DynamoDB 租约表</b>。仅支持 On-demand 模式的数据流。官方的选型建议：每条记录可以独立处理的（日志、订单、通知）用 queue；处理依赖前面记录顺序的（实时分析、异常检测）继续用 stream consumer。</p>
+<p class="src">来源：<a href="https://aws.amazon.com/about-aws/whats-new/2026/11/kinesis-data-streams-queues/">What's New</a></p>
+</div>
+<div class="card">
+<h3>DynamoDB <span class="tag t-ref">会前</span></h3>
+<ul>
+<li><b>用 ElastiCache Serverless for Valkey 做 DynamoDB 缓存</b>（GA，JST 11/18）：DAX 的 serverless 替代方案，写穿透，读延迟亚毫秒级，不用管节点。<a href="https://aws.amazon.com/about-aws/whats-new/2026/11/dynamodb-caching-elasticache/">What's New</a></li>
+<li><b>AWS Backup 增量备份</b>（JST 11/20）：首次全量后只备份变化部分，每 15 天自动做一次全量，最短可以每小时一次。<a href="https://aws.amazon.com/about-aws/whats-new/2026/11/aws-backup-incremental-backups-dynamodb/">What's New</a></li>
+<li><b>bulk put items</b>（GA，JST 11/6）：把 S3 上的数据托管写入已有的表，不影响现有负载。<a href="https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-dynamodb-now-supports-bulk-put-items/">What's New</a></li>
+<li><b>向量搜索过滤增强</b>（JST 11/21）：SearchVectors 的内联过滤支持范围、IN、OR/NOT 等运算。<a href="https://aws.amazon.com/about-aws/whats-new/2026/11/dynamodb-vector-filters/">What's New</a></li>
+<li>会上的相关公告：AWS Context 把 DynamoDB 列为免费建图的数据源之一。</li>
+</ul>
+</div>
+<div class="card">
+<h3>集成与前端</h3>
+<ul>
+<li><b>新 AWS Amplify</b>（Developer Keynote，JST 11/30 17:00 发布）：托管 hosting、PostgreSQL 数据库和 Better Auth 认证一体化。用 <code>aws amplifygen3 deploy</code> 或 git push 部署，不到一分钟上线，自带预览和生产环境，可以一步回滚。Basic 计划免费，固定价格计划每月 $20 起，可设费用上限。<a href="https://aws.amazon.com/about-aws/whats-new/2026/11/reintroducing-aws-amplify-for-web-apps/">What's New</a> · <a href="https://aws.amazon.com/blogs/aws/aws-builds-new-paths-from-idea-to-app-for-developers/">News Blog</a></li>
+<li><b>API Gateway REST API 原生支持 JWT 授权器</b> <span class="tag t-ref">会前</span>：验证非 Cognito 的 OIDC/OAuth token 不用再写 Lambda authorizer。<a href="https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-api-gateway-rest-jwt-authorizers/">What's New</a></li>
+<li><b>EventBridge 自定义事件总线支持 Webhook</b> <span class="tag t-ref">会前</span>：提供托管的 HTTPS URL 并做签名验证，接 SaaS webhook 不用自建 API 加 Lambda。<a href="https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-eventbridge-webhook-events/">What's New</a></li>
+</ul>
+</div>
+
+<h2 id="other">⑦ 其他值得留意的</h2>
+<div class="card">
+<ul>
+<li><b>OpenAI GPT-6 Cyber / Sol / Luna 上架 Bedrock</b>（Daybreak 计划，面向符合资格的客户的安全用途）。<a href="https://aws.amazon.com/about-aws/whats-new/2026/12/openai-daybreak-red-6-cyber-blue-6-sol-luna-on-amazon-bedrock/">What's New</a></li>
+<li><b>Bedrock Guardrails stateful guardrails</b>（门控预览）：结合系统提示词和会话历史做判断，减少对正常指令的误判。<a href="https://aws.amazon.com/about-aws/whats-new/2026/11/bedrock-guardrails-stateful-guardrails-preview/">What's New</a></li>
+<li><b>AWS Transform for mainframe 的构建 Agent</b>（Preview）：按已批准的需求直接构建现代化后的应用，SIer 的大型机迁移案子值得关注。<a href="https://aws.amazon.com/about-aws/whats-new/2026/11/aws-transform-mainframe-build-agent/">What's New</a></li>
+<li><b>AWS Quick</b>：与 Kiro 集成并共享许可，新增 Quick Docs（Preview）和行业方案。<a href="https://aws.amazon.com/about-aws/whats-new/2026/11/aws-quick-kiro-integration-shared-license/">What's New</a> · <a href="https://www.aboutamazon.com/news/aws/aws-quick-ai-for-work">About Amazon</a></li>
+<li><b>Amazon Connect Customer</b> 的一批 Agent 化功能（模拟客户测试、AI 案件协助等），详见 <a href="https://www.aboutamazon.com/news/aws/amazon-connect-new-agentic-ai-capabilities">About Amazon</a>。</li>
+<li><b>Partner</b>：新增 Forward Deployed Engineering（FDE）Competency；AWS Marketplace 推出按成果计价。<a href="https://aws.amazon.com/about-aws/whats-new/2026/11/fde-competency-services-partners/">FDE What's New</a></li>
+</ul>
+</div>
+
+<h2 id="si">对 SIer SE/PM 的参考</h2>
+<div class="grid">
+<div class="card"><h3>1. Agent 案子的“上线三件套”</h3><p>身份（IAM agent identity）、规则（Greenlight 或 AgentCore Policy）、成本（Bedrock Gateway、AI 成本治理）。这正好对应客户审批 Agent 上线时最常问的三个问题：谁做的、能不能越界、会不会超预算。做提案时可以按这三点组织。</p></div>
+<div class="card"><h3>2. 大部分是 Preview</h3><p>Greenlight、Gateway、IAM 身份、credsd、Athena DuckDB、Aurora 分支都是预览或门控预览，SLA 和价格未定，有的区域里没有东京。正式项目先按 GA 功能设计，预览功能放进 PoC 或路线图。</p></div>
+<div class="card"><h3>3. Kinesis 消费架构可以简化</h3><p>独立处理的流量（日志、通知、订单）可以从 KCL 加 DynamoDB 租约表改成 Kinesis queues，或者用 S3 Tables PutRows 直接写进数据湖。现有系统改造时要评估至少一次投递带来的幂等要求。</p></div>
+<div class="card"><h3>4. Lambda 的上限变了</h3><p>超时从 15 分钟变成 30 分钟（按需），LMI 能缩到零、能用 GPU。过去因为“15 分钟不够”而改用 Step Functions 或 ECS 的设计值得重新评估，但也要防止把不该放进 Lambda 的长批处理塞回去。</p></div>
+<div class="card"><h3>5. 开放权重模型进入选型</h3><p>Ergo 可以在客户环境内自托管，适合数据主权要求严格的客户。但自托管时，护栏和评估都要自己负责（官方 FAQ 明确写了）。</p></div>
+<div class="card"><h3>6. 个人学习衔接</h3><p>AgentCore 实践可以顺带体验 Harness + Ergo、Strands Box、成本可视化。IAM workload identity 和 EKS Pod Identity 打通了，跟你的 CKA 学习有交集。Trainium3SR 的 prefill/decode 分离，正好可以拿来复习 KV cache。</p></div>
+</div>
+
+<h2 id="gaps">未确认事项 / 与预期不符</h2>
+<div class="warn">
+<ul>
+<li><b>Keynote 阵容</b>：官方 Keynote 页没有列出 Werner Vogels。Peter DeSantis 在 CEO Keynote 中登场，没有单独一场。具体哪项发布在哪场 keynote 上宣布，除 Developer Keynote（Amplify、Kiro Crew）有官方博客写明外，其余是按官方 keynote 描述和发布日期推断的，<b>没有逐项的官方对照</b>。“Ergo 由 DeSantis 发布”来自第三方报道和 keynote 录像，不是官方文字稿。</li>
+<li><b>IAM agent identity 的发布日期</b>：What's New 上是 12/1 08:00 UTC（JST 12/1 17:00），不是之前记的约 12/4。</li>
+<li><b>Lambda、Kinesis、DynamoDB 会期内没有新公告</b>，相关更新都在会前。</li>
+<li><b>Bedrock Gateway 的状态写法不一致</b>：What's New 和 About Amazon 写 “gated preview”，Matt Wood 的博客写 “limited preview”，实际都是需要申请的预览。价格和区域都未公布。</li>
+<li><b>Ergo 的对比对象不一致</b>：About Amazon 写的是超过 GPT-5.5、Opus 4.8，Matt Wood 的博客又拿它和 Opus 5.5、Kimi K3.1 Pro 比，比较维度不同。所有基准都是 Amazon 自测，没有第三方独立验证。</li>
+<li><b>官方 Keynote 页没有标时区</b>。本页按会场当地时间 PST 换算成 JST。</li>
+<li>About Amazon 汇总页里“All other launches”的折叠列表，本页只核对了其中链接到 What's New 的条目，没有逐条收录全部“数百项”发布。</li>
+<li>AWS Greenlight、AgentCore 各项预览功能的价格和东京区域可用性：What's New 里大多没写，未确认。</li>
+</ul>
+</div>
+
+<h2 id="sources">主要来源（均为 AWS / Amazon 官方）</h2>
+<div class="card src" style="font-size:14px">
+<ol>
+<li><a href="https://www.aboutamazon.com/news/aws/aws-re-invent-2026-ai-news-updates">About Amazon：re:Invent 2026 News Briefing（全部发布汇总，2026-12-04 更新）</a></li>
+<li><a href="https://aws.amazon.com/events/reinvent/sessions/keynotes/">re:Invent 官方 Keynote 页（讲者与时间）</a></li>
+<li>AWS News Blog：<a href="https://aws.amazon.com/blogs/aws/aws-builds-for-more-ambitious-agents/">AWS builds for more ambitious agents</a> · <a href="https://aws.amazon.com/blogs/aws/aws-helps-agents-do-more-with-your-data/">AWS helps agents do more with your data</a> · <a href="https://aws.amazon.com/blogs/aws/aws-is-making-a-higher-standard-of-security-possible/">AWS is making a higher standard of security possible</a> · <a href="https://aws.amazon.com/blogs/aws/aws-builds-new-paths-from-idea-to-app-for-developers/">AWS builds new paths from idea to app for developers</a></li>
+<li>About Amazon 专题：<a href="https://www.aboutamazon.com/amazon-ergo">Ergo</a> · <a href="https://www.aboutamazon.com/news/aws/aws-trainium3sr-ai-inference-chip">Trainium3SR</a> · <a href="https://www.aboutamazon.com/news/aws/aws-greenlight-automated-reasoning-ai-agents">Greenlight</a> · <a href="https://www.aboutamazon.com/news/aws/kiro-crew-shared-ai-agent-enterprise">Kiro Crew</a> · <a href="https://www.aboutamazon.com/news/aws/what-is-aws-amplify">Amplify</a> · <a href="https://www.aboutamazon.com/news/aws/aws-anthropic-claude-on-premises-managed-agents">Anthropic</a> · <a href="https://www.aboutamazon.com/news/aws/aws-openai-partnership-enterprise-ai">OpenAI</a></li>
+<li>各条目的 What's New 链接见正文。原始页面已保存在 <code>/workspace/reinvent-2026/src/</code>。</li>
+</ol>
+</div>
+<footer>整理：2026-12-07（日本时间）。所有链接均于整理时打开核对。数字均为 AWS/Amazon 官方表述，未经第三方验证。本页仅供个人学习。</footer>
+</main>
+</body>
+</html>
